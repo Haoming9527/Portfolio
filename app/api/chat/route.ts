@@ -105,6 +105,10 @@ const tools = [
   },
 ];
 
+const MAX_HISTORY = 10;
+
+type ChatMessage = { role: "user" | "assistant"; content: string };
+
 function trimTo100Words(text: string): string {
   const words = text.split(/\s+/);
   
@@ -121,13 +125,51 @@ function trimTo100Words(text: string): string {
   return lastPunct > 0 ? limited.slice(0, lastPunct + 1) : limited;
 }
 
+function parseMessages(body: {
+  messages?: unknown;
+  message?: unknown;
+}): ChatMessage[] | null {
+  if (Array.isArray(body.messages)) {
+    const parsed: ChatMessage[] = [];
+    for (const item of body.messages) {
+      if (
+        !item ||
+        typeof item !== "object" ||
+        (item.role !== "user" && item.role !== "assistant") ||
+        typeof item.content !== "string" ||
+        !item.content.trim()
+      ) {
+        return null;
+      }
+      parsed.push({ role: item.role, content: item.content.trim() });
+    }
+    return parsed.slice(-MAX_HISTORY);
+  }
+
+  if (typeof body.message === "string" && body.message.trim()) {
+    return [{ role: "user", content: body.message.trim() }];
+  }
+
+  return null;
+}
+
+function toGeminiContents(messages: ChatMessage[]): Content[] | null {
+  if (messages.length === 0) return null;
+  if (messages[messages.length - 1].role !== "user") return null;
+
+  return messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+}
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { message?: unknown };
-    const message = typeof body.message === "string" ? body.message : "";
+    const body = (await req.json()) as { messages?: unknown; message?: unknown };
+    const messages = parseMessages(body);
+    const contents = messages ? toGeminiContents(messages) : null;
 
-    if (!message.trim()) {
+    if (!contents) {
       return NextResponse.json(
         { error: { message: "Message is required." } },
         { status: 400 }
@@ -135,8 +177,7 @@ export async function POST(req: Request) {
     }
 
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    
-    const contents: Content[] = [{ role: "user", parts: [{ text: message }] }];
+
     const config = {
       systemInstruction: `
         You are a helpful and professional chatbot for Shen Haoming's personal portfolio website.  

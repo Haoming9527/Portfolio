@@ -70,15 +70,21 @@ export function Chat() {
     if (!trimmedInput) return;
 
     const userMessage: Message = { role: "user", content: trimmedInput };
-    setMessages((prev) => [...prev, userMessage]);
+    const nextMessages = [...messages, userMessage];
+    setMessages(nextMessages);
     setInput("");
     setLoading(true);
+
+    const GREETING = "Hello! How may I help you?";
+    const history = nextMessages
+      .filter((m) => !(m.role === "assistant" && m.content === GREETING))
+      .slice(-10);
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmedInput }),
+        body: JSON.stringify({ messages: history }),
       });
 
       const data = await res.json();
