@@ -45,17 +45,20 @@ export default async function ExperiencePage() {
   ]);
   
   return (
-    <div className="container mx-auto px-6 py-16">
-      <div className="text-center mb-16 relative">
-        <h1 className="font-display text-5xl lg:text-6xl mb-4 text-slate-950 dark:text-white animate-in fade-in slide-in-from-top-4 duration-700">
+    <div className="container mx-auto px-6 py-16 lg:py-20">
+      <div className="mb-12 text-center lg:mb-16">
+        <h1 className="font-display mb-4 text-4xl text-slate-950 animate-in fade-in slide-in-from-top-4 duration-700 dark:text-white sm:text-5xl lg:text-6xl">
           Experience & Education
         </h1>
-        <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed animate-in fade-in slide-in-from-top-4 duration-700 delay-200">
+        <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-600 animate-in fade-in slide-in-from-top-4 duration-700 delay-200 dark:text-gray-400 sm:text-xl">
           The studies, projects, and practical work shaping how I build software.
         </p>
       </div>
-      
-      <ExperienceClient educationData={educationData} experienceData={experienceData} />
+
+      <ExperienceClient
+        educationData={educationData}
+        experienceData={experienceData}
+      />
     </div>
   );
 }

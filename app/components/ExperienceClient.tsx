@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { Education, Experience as ExperienceType } from "../lib/interface";
 
 interface ExperienceProps {
@@ -6,69 +7,147 @@ interface ExperienceProps {
   experienceData: ExperienceType[];
 }
 
-// Color mapping function to handle dynamic Tailwind classes
-function getColorClasses(color: string) {
-  const colorMap: {
-    [key: string]: {
-      dot: string;
-      text: string;
-      bgLight: string;
-      bgDark: string;
-      textDark: string;
-      border: string; 
-    };
-  } = {
+function getAccent(color?: string) {
+  const map: Record<string, { dot: string; badge: string }> = {
     blue: {
       dot: "bg-blue-500",
-      text: "text-blue-600",
-      bgLight: "bg-blue-50",
-      bgDark: "dark:bg-blue-900/20",
-      textDark: "dark:text-blue-400",
-      border: "border-blue-400",
+      badge:
+        "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800",
     },
     purple: {
       dot: "bg-purple-500",
-      text: "text-purple-600",
-      bgLight: "bg-purple-50",
-      bgDark: "dark:bg-purple-900/20",
-      textDark: "dark:text-purple-400",
-      border: "border-purple-400",
+      badge:
+        "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800",
     },
     indigo: {
       dot: "bg-indigo-500",
-      text: "text-indigo-600",
-      bgLight: "bg-indigo-50",
-      bgDark: "dark:bg-indigo-900/20",
-      textDark: "dark:text-indigo-400",
-      border: "border-indigo-400",
+      badge:
+        "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800",
     },
     green: {
-      dot: "bg-green-500",
-      text: "text-green-600",
-      bgLight: "bg-green-50",
-      bgDark: "dark:bg-green-900/20",
-      textDark: "dark:text-green-400",
-      border: "border-green-400",
+      dot: "bg-emerald-500",
+      badge:
+        "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800",
     },
     red: {
       dot: "bg-red-500",
-      text: "text-red-600",
-      bgLight: "bg-red-50",
-      bgDark: "dark:bg-red-900/20",
-      textDark: "dark:text-red-400",
-      border: "border-red-400",
+      badge:
+        "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800",
     },
     orange: {
       dot: "bg-orange-500",
-      text: "text-orange-600",
-      bgLight: "bg-orange-50",
-      bgDark: "dark:bg-orange-900/20",
-      textDark: "dark:text-orange-400",
-      border: "border-orange-400",
+      badge:
+        "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800",
     },
   };
+  return map[color || ""] || map.blue;
+}
 
-  return colorMap[color] || colorMap.blue; 
+function PeriodBadge({
+  period,
+  className = "",
+}: {
+  period: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide ${className}`}
+    >
+      <svg
+        className="h-3.5 w-3.5 shrink-0 opacity-70"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+        />
+      </svg>
+      {period}
+    </span>
+  );
+}
+
+function TimelineRail({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative">
+      <div
+        className="pointer-events-none absolute bottom-3 left-[15px] top-3 z-0 w-px overflow-hidden rounded-full bg-border sm:left-[19px]"
+        aria-hidden="true"
+      >
+        <div className="beam-light absolute left-0 top-0 h-24 w-full bg-primary/80 will-change-transform" />
+      </div>
+      <ul className="relative z-10 space-y-5">{children}</ul>
+    </div>
+  );
+}
+
+function TimelineItem({
+  children,
+  dotClass,
+}: {
+  children: ReactNode;
+  dotClass: string;
+}) {
+  return (
+    <li className="relative pl-12 sm:pl-14">
+      <span
+        className={`absolute left-[10px] top-7 z-10 h-2.5 w-2.5 rounded-full ring-4 ring-background sm:left-[14px] ${dotClass}`}
+        aria-hidden="true"
+      />
+      {children}
+    </li>
+  );
+}
+
+function EntryCard({
+  href,
+  children,
+}: {
+  href?: string;
+  children: ReactNode;
+}) {
+  const className =
+    "block rounded-xl border border-border bg-card p-5 shadow-none transition-colors duration-200 hover:border-primary/40 sm:p-6";
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${className} cursor-pointer`}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  return <div className={className}>{children}</div>;
+}
+
+function SectionHeading({
+  id,
+  title,
+}: {
+  id: string;
+  title: string;
+}) {
+  return (
+    <div className="mb-6 border-b border-border pb-3">
+      <h2
+        id={id}
+        className="font-display text-2xl tracking-tight text-foreground sm:text-3xl"
+      >
+        {title}
+      </h2>
+    </div>
+  );
 }
 
 export function ExperienceClient({
@@ -76,284 +155,111 @@ export function ExperienceClient({
   experienceData,
 }: ExperienceProps) {
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 relative z-10">
-      
-      {/* Education Section */}
-      <div className="mb-12 sm:mb-16 lg:mb-24">
-        <div className="text-center mb-8 sm:mb-12 lg:mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">
-            Education
-          </h2>
-          <div className="w-20 sm:w-24 lg:w-32 h-px bg-border mx-auto"></div>
-        </div>
+    <div className="mx-auto max-w-6xl">
+      <div className="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-10 xl:gap-14">
+        {/* Experience first — primary career signal */}
+        <section aria-labelledby="experience-heading">
+          <SectionHeading
+            id="experience-heading"
+            title="Experience"
+          />
 
-        <div className="relative">
-          <div className="absolute left-0 sm:left-4 top-0 bottom-0 w-[2px] -ml-[1px] bg-gray-200 dark:bg-gray-800 pointer-events-none z-0 overflow-hidden rounded-full">
-             <div className="beam-light absolute top-0 left-0 w-full h-32 bg-primary opacity-80 will-change-transform"></div>
-          </div>
-
-          <div className="space-y-6 sm:space-y-8 lg:space-y-10 relative z-10">
-            {educationData.map((item, idx) => {
-              const colors = getColorClasses(item.color);
-              return (
-                <div key={idx} className="relative group pl-8 sm:pl-12">
-                  <div className="absolute left-0 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 -ml-4 flex items-center justify-center z-10">
-                    <div className={`w-3 h-3 rounded-full ${colors.dot} ${colors.text}`} />
-                  </div>
-
-                  {item.url ? (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block p-4 sm:p-6 lg:p-8 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors duration-200 hover:border-slate-400 dark:hover:border-slate-500 cursor-pointer"
-                    >
-                      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-4 sm:mb-6">
-                        <div className="flex items-start gap-3 sm:gap-4 lg:gap-6">
-                          <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl overflow-hidden bg-gray-50 flex-shrink-0 p-1 sm:p-2">
-                            <Image
-                              src={item.logoUrl}
-                              alt={`${item.title} logo`}
-                              width={80}
-                              height={80}
-                              className="w-full h-full object-contain"
-                            />
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">
-                              {item.title}
-                            </h3>
-                            <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base lg:text-lg leading-relaxed">
-                              {item.description}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="mt-3 sm:mt-4 lg:mt-0 lg:ml-6">
-                          <span
-                            className={`inline-flex items-center justify-center w-44 sm:w-48 lg:w-52 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold shadow-md ${colors.bgLight} ${colors.bgDark} ${colors.text} ${colors.textDark}`}
-                          >
-                            <svg
-                              className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 mr-2 sm:mr-3"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                              />
-                            </svg>
-                            {item.period}
-                          </span>
-                        </div>
+          {experienceData.length > 0 ? (
+            <TimelineRail>
+              {experienceData.map((item) => (
+                <TimelineItem key={item._id} dotClass="bg-primary">
+                  <EntryCard href={item.url}>
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/50 p-1.5 sm:h-14 sm:w-14">
+                        <Image
+                          src={item.logoUrl}
+                          alt=""
+                          width={56}
+                          height={56}
+                          className="h-full w-full object-contain"
+                        />
                       </div>
-                      {/* Hover Effect Overlay */}
-                    </a>
-                  ) : (
-                    <div className="p-4 sm:p-6 lg:p-8 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-4 sm:mb-6">
-                        <div className="flex items-start gap-3 sm:gap-4 lg:gap-6">
-                          <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl overflow-hidden bg-gray-50 flex-shrink-0 p-1 sm:p-2">
-                            <Image
-                              src={item.logoUrl}
-                              alt={`${item.title} logo`}
-                              width={80}
-                              height={80}
-                              className="w-full h-full object-contain"
-                            />
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="text-lg font-semibold leading-snug tracking-tight text-foreground">
                               {item.title}
                             </h3>
-                            <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base lg:text-lg leading-relaxed">
-                              {item.description}
+                            <p className="mt-0.5 text-sm font-medium text-muted-foreground">
+                              {item.organization}
                             </p>
                           </div>
+                          <PeriodBadge
+                            period={item.period}
+                            className="border-border bg-muted/60 text-foreground"
+                          />
                         </div>
-                        <div className="mt-3 sm:mt-4 lg:mt-0 lg:ml-6">
-                          <span
-                            className={`inline-flex items-center justify-center w-44 sm:w-48 lg:w-52 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold shadow-md ${colors.bgLight} ${colors.bgDark} ${colors.text} ${colors.textDark}`}
-                          >
-                            <svg
-                              className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 mr-2 sm:mr-3"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                              />
-                            </svg>
-                            {item.period}
-                          </span>
-                        </div>
+                        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+                          {item.description}
+                        </p>
                       </div>
                     </div>
-                  )}
-                </div>
+                  </EntryCard>
+                </TimelineItem>
+              ))}
+            </TimelineRail>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border bg-muted/30 px-6 py-12 text-center">
+              <h3 className="text-lg font-semibold text-foreground">
+                Building experience
+              </h3>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+                Currently focused on education and personal projects. Professional
+                roles coming soon.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Education */}
+        <section aria-labelledby="education-heading">
+          <SectionHeading
+            id="education-heading"
+            title="Education"
+          />
+
+          <TimelineRail>
+            {educationData.map((item) => {
+              const accent = getAccent(item.color);
+              return (
+                <TimelineItem key={item._id} dotClass={accent.dot}>
+                  <EntryCard href={item.url}>
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/50 p-1.5 sm:h-14 sm:w-14">
+                        <Image
+                          src={item.logoUrl}
+                          alt=""
+                          width={56}
+                          height={56}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <h3 className="text-lg font-semibold leading-snug tracking-tight text-foreground">
+                            {item.title}
+                          </h3>
+                          <PeriodBadge
+                            period={item.period}
+                            className={accent.badge}
+                          />
+                        </div>
+                        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  </EntryCard>
+                </TimelineItem>
               );
             })}
-          </div>
-        </div>
-      </div>
-
-      {/* Experience Section */}
-      <div>
-        <div className="text-center mb-8 sm:mb-12 lg:mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">
-            Experience
-          </h2>
-          <div className="w-20 sm:w-24 lg:w-32 h-px bg-border mx-auto"></div>
-        </div>
-
-        {experienceData.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 justify-items-center md:justify-items-stretch">
-            {experienceData.map((item, index) => (
-              <div
-                key={item._id}
-                className="group relative animate-in fade-in slide-in-from-bottom-4 duration-500 w-full max-w-sm md:max-w-none"
-                style={{ animationDelay: `${index * 150}ms` }}
-              >
-                {item.url ? (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block bg-white dark:bg-gray-900 rounded-xl p-4 sm:p-6 lg:p-10 border border-gray-200 dark:border-gray-800 hover:border-slate-400 dark:hover:border-slate-500 transition-colors duration-200 cursor-pointer h-full flex flex-col"
-                  >
-                    {/* Header with Logo and Organization */}
-                    <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6 lg:mb-8">
-                      <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-800 flex-shrink-0">
-                        <Image
-                          src={item.logoUrl}
-                          alt={`${item.organization} logo`}
-                          width={80}
-                          height={80}
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white leading-tight mb-1 sm:mb-2">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-600 dark:text-gray-400 truncate">
-                          {item.organization}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Period Badge */}
-                    <div className="mb-4 sm:mb-6 flex justify-start">
-                      <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-3 sm:px-4 lg:px-5 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-                        <svg
-                          className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 mr-2 sm:mr-3"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                          />
-                        </svg>
-                        {item.period}
-                      </span>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base leading-relaxed flex-1">
-                      {item.description}
-                    </p>
-
-
-                    {/* Hover Effect Overlay */}
-                  </a>
-                ) : (
-                  <div className="bg-white dark:bg-gray-900 rounded-xl p-4 sm:p-6 lg:p-10 border border-gray-200 dark:border-gray-800 h-full flex flex-col">
-                    {/* Header with Logo and Organization */}
-                    <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6 lg:mb-8">
-                      <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-800 flex-shrink-0">
-                        <Image
-                          src={item.logoUrl}
-                          alt={`${item.organization} logo`}
-                          width={80}
-                          height={80}
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white leading-tight mb-1 sm:mb-2">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-600 dark:text-gray-400 truncate">
-                          {item.organization}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Period Badge */}
-                    <div className="mb-4 sm:mb-6 flex justify-start">
-                      <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-3 sm:px-4 lg:px-5 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-                        <svg
-                          className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 mr-2 sm:mr-3"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                          />
-                        </svg>
-                        {item.period}
-                      </span>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base leading-relaxed flex-1">
-                      {item.description}
-                    </p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8 sm:py-12 lg:py-16">
-            <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-slate-100 dark:bg-slate-800 rounded-xl mb-4 sm:mb-6">
-              <svg
-                className="w-8 h-8 sm:w-10 sm:h-10 text-blue-600 dark:text-blue-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2-2V8a2 2 0 012-2z"
-                />
-              </svg>
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-600 dark:text-gray-400 mb-2 sm:mb-3">
-              Building My Experience
-            </h3>
-            <p className="text-sm sm:text-base lg:text-lg text-gray-500 dark:text-gray-500 max-w-md mx-auto">
-              Currently focused on education and personal projects. Professional
-              experience coming soon!
-            </p>
-          </div>
-        )}
+          </TimelineRail>
+        </section>
       </div>
     </div>
   );
