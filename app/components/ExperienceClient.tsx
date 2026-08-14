@@ -131,6 +131,20 @@ function EntryCard({
   return <div className={className}>{children}</div>;
 }
 
+function LogoPlate({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-white p-1.5 sm:h-14 sm:w-14">
+      <Image
+        src={src}
+        alt={alt}
+        width={56}
+        height={56}
+        className="h-full w-full object-contain"
+      />
+    </div>
+  );
+}
+
 function SectionHeading({
   id,
   title,
@@ -170,15 +184,7 @@ export function ExperienceClient({
                 <TimelineItem key={item._id} dotClass="bg-primary">
                   <EntryCard href={item.url}>
                     <div className="flex items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/50 p-1.5 sm:h-14 sm:w-14">
-                        <Image
-                          src={item.logoUrl}
-                          alt=""
-                          width={56}
-                          height={56}
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
+                      <LogoPlate src={item.logoUrl} alt="" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -230,15 +236,7 @@ export function ExperienceClient({
                 <TimelineItem key={item._id} dotClass={accent.dot}>
                   <EntryCard href={item.url}>
                     <div className="flex items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/50 p-1.5 sm:h-14 sm:w-14">
-                        <Image
-                          src={item.logoUrl}
-                          alt=""
-                          width={56}
-                          height={56}
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
+                      <LogoPlate src={item.logoUrl} alt="" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <h3 className="text-lg font-semibold leading-snug tracking-tight text-foreground">
