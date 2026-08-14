@@ -11,6 +11,7 @@ import { CliProvider } from "./components/cli/CliContext";
 import { LazyCli } from "./components/cli/LazyCli";
 import { NextPageButton } from "./components/NextPageButton";
 import { Analytics } from "@vercel/analytics/react";
+import { FaviconTheme } from "./components/FaviconTheme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +29,20 @@ export const metadata: Metadata = {
   title: "Shen Haoming - Software Developer",
   description: "Portfolio and guestbook of Shen Haoming, a software developer",
   metadataBase: new URL("https://shen-haoming.com"),
+  icons: {
+    icon: [
+      {
+        url: "/favicon-light.ico",
+        media: "(prefers-color-scheme: light)",
+        type: "image/x-icon",
+      },
+      {
+        url: "/favicon-dark.ico",
+        media: "(prefers-color-scheme: dark)",
+        type: "image/x-icon",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -57,6 +72,7 @@ export default function RootLayout({
           defaultTheme="system"
           storageKey="portfolio-theme"
         >
+          <FaviconTheme />
           <CliProvider>
             <header role="banner">
               <Navbar />
