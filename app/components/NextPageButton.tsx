@@ -34,8 +34,8 @@ export function NextPageButton() {
       setShow(isNearBottom);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    window.addEventListener("resize", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
     setTimeout(handleScroll, 100);
 
     return () => {

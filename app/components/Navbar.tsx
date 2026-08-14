@@ -48,34 +48,35 @@ export function Navbar() {
           <div className="flex items-center">
             <Link
               href="/"
+              aria-label="Shen Haoming home"
               className="group flex items-center space-x-3 transition-all duration-200 hover:no-underline"
             >
               <div className="relative">
                 <div className="h-10 w-10 rounded-lg bg-white dark:bg-black border-2 border-gray-300 dark:border-gray-700 flex items-center justify-center group-hover:scale-110 transition-transform duration-200 shadow-sm group-hover:shadow-md overflow-hidden">
                   <Image
                     src="/icon_light.png"
-                    alt="Haoming Logo"
+                    alt=""
                     width={24}
                     height={24}
-                    className="h-6 w-6 object-contain dark:hidden"
+                    className="h-6 w-auto object-contain dark:hidden"
                   />
                   <Image
                     src="/icon_dark.png"
-                    alt="Haoming Logo"
+                    alt=""
                     width={24}
                     height={24}
-                    className="h-6 w-6 object-contain hidden dark:block"
+                    className="h-6 w-auto object-contain hidden dark:block"
                   />
                 </div>
                 <div className="absolute -inset-1 bg-gray-400/20 dark:bg-gray-600/20 rounded-lg blur opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
               </div>
               <div className="hidden sm:block">
-                <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
+                <span className="text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
                   Shen{" "}
                   <span className="font-bold text-primary">
                     Haoming
                   </span>
-                </h1>
+                </span>
               </div>
             </Link>
           </div>

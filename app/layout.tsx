@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Navbar } from "./components/Navbar";
@@ -8,23 +8,20 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { BackToTop } from "./components/BackToTop";
 import { Chat } from "./components/Chat";
 import { CliProvider } from "./components/cli/CliContext";
-import { CliTerminal } from "./components/cli/CliTerminal";
+import { LazyCli } from "./components/cli/LazyCli";
 import { NextPageButton } from "./components/NextPageButton";
 import { Analytics } from "@vercel/analytics/react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 const sourceSerif = Source_Serif_4({
   variable: "--font-source-serif",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -40,12 +37,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${sourceSerif.variable} antialiased`}>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-2XMBBZJPF4"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
@@ -71,7 +68,7 @@ export default function RootLayout({
             <Footer />
             <BackToTop />
             <Chat />
-            <CliTerminal />
+            <LazyCli />
             <Analytics />
           </CliProvider>
         </ThemeProvider>

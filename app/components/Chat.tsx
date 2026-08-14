@@ -1,41 +1,17 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import type { Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 type Message = { role: "user" | "assistant"; content: string };
 
-const markdownComponents: Components = {
-  code({ className, children, ...props }) {
-    const match = /language-(\w+)/.exec(className || "");
-    return match ? (
-      <div className="my-2 overflow-hidden rounded-lg border border-slate-700">
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-3 py-1 text-xs text-slate-400">
-          <span>{match[1]}</span>
-        </div>
-        <SyntaxHighlighter
-          style={oneDark}
-          language={match[1]}
-          PreTag="div"
-          customStyle={{ margin: 0, borderRadius: 0, fontSize: "0.8rem" }}
-        >
-          {String(children).replace(/\n$/, "")}
-        </SyntaxHighlighter>
-      </div>
-    ) : (
-      <code className={className} {...props}>
-        {children}
-      </code>
-    );
-  },
-};
+const ChatMarkdown = dynamic(
+  () => import("./ChatMarkdown").then((mod) => mod.ChatMarkdown),
+  { ssr: false }
+);
 
 export function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -142,20 +118,7 @@ export function Chat() {
                   }`}
                 >
                   {m.role === "assistant" ? (
-                    <div
-                      className="prose prose-sm dark:prose-invert max-w-none
-                        prose-p:leading-relaxed prose-p:my-1
-                        prose-ul:my-1 prose-li:my-0
-                        prose-code:text-primary dark:prose-code:text-indigo-100 prose-code:bg-white dark:prose-code:bg-white/10 prose-code:px-1 prose-code:rounded
-                        prose-strong:text-inherit"
-                    >
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        components={markdownComponents}
-                      >
-                        {m.content}
-                      </ReactMarkdown>
-                    </div>
+                    <ChatMarkdown content={m.content} />
                   ) : (
                     m.content
                   )}

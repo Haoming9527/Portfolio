@@ -20,15 +20,14 @@ export async function Technology() {
   
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-6 lg:p-8 mt-10">
-      <div className="w-full relative col-span-1 min-h-[300px] h-full">
+      <div className="relative col-span-1 min-h-[300px] w-full overflow-hidden rounded-xl lg:aspect-auto lg:h-full">
         <Image
           src="/stack-workbench.png"
           alt="Abstract system workbench with interface panels and blue-violet nodes"
-          width={800}
-          height={600}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="w-full h-full object-cover rounded-xl"
-          priority
+          width={640}
+          height={640}
+          sizes="(max-width: 1024px) 92vw, 400px"
+          className="h-full w-full object-cover"
         />
       </div>
       <div className="flex flex-col w-full col-span-1 lg:col-span-2 gap-4">

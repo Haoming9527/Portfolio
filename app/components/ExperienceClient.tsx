@@ -1,7 +1,3 @@
-"use client";
-
-import { useRef, useEffect } from "react";
-import gsap from "gsap";
 import Image from "next/image";
 import { Education, Experience as ExperienceType } from "../lib/interface";
 
@@ -79,28 +75,6 @@ export function ExperienceClient({
   educationData,
   experienceData,
 }: ExperienceProps) {
-  const lineRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".beam-light", 
-        { top: "100%" },
-        {
-          top: "-20%",
-          duration: 3,
-          repeat: -1,
-          ease: "linear", 
-        }
-      );
-    }, lineRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 relative z-10">
       
@@ -114,8 +88,8 @@ export function ExperienceClient({
         </div>
 
         <div className="relative">
-          <div ref={lineRef} className="absolute left-0 sm:left-4 top-0 bottom-0 w-[2px] -ml-[1px] bg-gray-200 dark:bg-gray-800 pointer-events-none z-0 overflow-hidden rounded-full">
-             <div className="beam-light absolute -top-32 left-0 w-full h-32 bg-primary opacity-80"></div>
+          <div className="absolute left-0 sm:left-4 top-0 bottom-0 w-[2px] -ml-[1px] bg-gray-200 dark:bg-gray-800 pointer-events-none z-0 overflow-hidden rounded-full">
+             <div className="beam-light absolute top-0 left-0 w-full h-32 bg-primary opacity-80 will-change-transform"></div>
           </div>
 
           <div className="space-y-6 sm:space-y-8 lg:space-y-10 relative z-10">

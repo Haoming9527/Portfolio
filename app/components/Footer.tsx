@@ -26,10 +26,10 @@ export function Footer() {
               >
                 <Image
                   src="/linkedin.png"
-                  alt="LinkedIn"
+                  alt=""
                   width={24}
                   height={24}
-                  className="hover:scale-110 transition-transform duration-200"
+                  className="h-6 w-auto hover:scale-110 transition-transform duration-200"
                 />
               </a>
               <a
@@ -41,17 +41,17 @@ export function Footer() {
               >
                 <Image
                   src="/github_light.png"
-                  alt="GitHub"
+                  alt=""
                   width={24}
                   height={24}
-                  className="hover:scale-110 transition-transform duration-200 dark:hidden"
+                  className="h-6 w-auto hover:scale-110 transition-transform duration-200 dark:hidden"
                 />
                 <Image
                   src="/github_dark.png"
-                  alt="GitHub"
+                  alt=""
                   width={24}
                   height={24}
-                  className="hover:scale-110 transition-transform duration-200 hidden dark:block"
+                  className="h-6 w-auto hover:scale-110 transition-transform duration-200 hidden dark:block"
                 />
               </a>
             </div>
