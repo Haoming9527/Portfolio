@@ -11,7 +11,9 @@ export function Footer() {
           {/* Brand Section */}
           <div className="space-y-4">
             <h3 className="text-2xl text-slate-950 dark:text-white">
-              Shen Haoming
+              <Link href="/" className="transition-colors hover:text-primary">
+                Shen Haoming
+              </Link>
             </h3>
             <p className="text-gray-600 dark:text-indigo-100/80 text-sm leading-relaxed">
               Software Developer
@@ -64,7 +66,7 @@ export function Footer() {
             </h4>
             <div className="space-y-2 text-sm">
               <p className="text-gray-600 dark:text-indigo-100/80">
-                lbb54188@gmail.com
+                hello@shen-haoming.com
               </p>
               <p className="text-gray-600 dark:text-indigo-100/80">+65 8761 3426</p>
               <p className="text-gray-600 dark:text-indigo-100/80">Singapore</p>

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import { navigationItems } from "./Navbar";
+import { ContactTrigger } from "./ContactTrigger";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
@@ -75,30 +76,7 @@ export function MobileMenu() {
         </div>
 
         <SheetFooter className="border-t border-gray-200 dark:border-gray-800 pt-4">
-          <Button
-            className="w-full bg-slate-950 hover:bg-primary text-white border-0 transition-colors duration-200 font-semibold text-sm tracking-wide dark:bg-white dark:text-slate-950 dark:hover:bg-primary dark:hover:text-primary-foreground"
-            asChild
-          >
-            <a
-              href="mailto:lbb54188@gmail.com"
-              className="flex items-center justify-center space-x-2"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                />
-              </svg>
-              <span>Contact</span>
-            </a>
-          </Button>
+          <ContactTrigger fullWidth onClick={() => setOpen(false)} />
         </SheetFooter>
       </SheetContent>
     </Sheet>

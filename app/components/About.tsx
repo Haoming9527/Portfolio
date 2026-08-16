@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export function About() {
   return (
@@ -9,9 +9,9 @@ export function About() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-6 lg:p-8">
         <Card className="lg:col-span-3 shadow-none">
           <CardHeader>
-            <CardTitle className="font-display text-4xl lg:text-5xl text-center text-slate-950 dark:text-white text-balance">
+            <h2 className="font-display text-4xl lg:text-5xl text-center text-slate-950 dark:text-white text-balance">
               About Me
-            </CardTitle>
+            </h2>
           </CardHeader>
           <CardContent>
             <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6">

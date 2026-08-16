@@ -7,13 +7,16 @@ import { prisma } from "@/app/lib/db";
 import logger from "@/app/lib/logger";
 import { MessageSquare } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Metadata } from "next";
+import { pageMeta } from "@/app/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Guestbook",
-};
+  description:
+    "Sign Shen Haoming’s guestbook — leave a note, question, or hello on this software developer portfolio.",
+  path: "/guestbook",
+});
 
 async function getGuestBookEntries() {
   try {

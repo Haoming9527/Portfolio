@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Shen Haoming Portfolio',
     short_name: 'Shen Haoming',
-    description: 'Portfolio and guestbook of Shen Haoming, a software developer',
+    description: 'Shen Haoming is a software developer in Singapore building full-stack products, AI workflows, and agentic systems.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

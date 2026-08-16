@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Technology as TechnologyType } from "../lib/interface";
 import { client } from "../lib/sanity";
 import Image from "next/image";
@@ -33,10 +33,15 @@ export async function Technology() {
       <div className="flex flex-col w-full col-span-1 lg:col-span-2 gap-4">
         <Card className="bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-none">
           <CardHeader>
-            <CardTitle className="font-display text-3xl lg:text-4xl text-left text-slate-950 dark:text-white"style={{
-          lineHeight: '1.3',
-          letterSpacing: '-0.02em'
-        }} >Explore My Stack</CardTitle>
+            <h2
+              className="font-display text-3xl lg:text-4xl text-left text-slate-950 dark:text-white"
+              style={{
+                lineHeight: "1.3",
+                letterSpacing: "-0.02em",
+              }}
+            >
+              Explore My Stack
+            </h2>
             <CardDescription className="text-left text-lg lg:text-xl text-slate-600 dark:text-slate-300">The tools I reach for when building products, systems, and AI workflows.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-4">

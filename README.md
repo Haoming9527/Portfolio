@@ -89,7 +89,7 @@ A modern, full-stack portfolio website built with Next.js 16, featuring dynamic 
    ```
 
 3. **Environment Setup**
-   Create a `.env` file in the root directory:
+   Copy `.env.example` to `.env` and fill in real values:
    ```env
    # Database
    DATABASE_URL="postgresql://username:password@localhost:5432/portfolio"
@@ -103,12 +103,15 @@ A modern, full-stack portfolio website built with Next.js 16, featuring dynamic 
    KINDE_POST_LOGIN_REDIRECT_URL=http://localhost:3000
    
    # Sanity
-   NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
+   NEXT_PUBLIC_SANITY_ID=your_sanity_project_id
    NEXT_PUBLIC_SANITY_DATASET=production
    SANITY_API_TOKEN=your_sanity_api_token
 
    # Gemini AI
    GEMINI_API_KEY=your_google_gemini_api_key
+
+   # Resend (contact form)
+   RESEND_API_KEY=re_xxxxxxxx
    ```
 
 4. **Database Setup**

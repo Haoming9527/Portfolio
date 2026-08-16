@@ -42,7 +42,7 @@ const EXTERNAL_LINKS: Record<string, string> = {
   github: "https://github.com/Haoming9527",
   linkedin: "https://www.linkedin.com/in/shen-haoming/",
   resume: "/resume.pdf", 
-  email: "mailto:lbb54188@gmail.com",
+  email: "mailto:hello@shen-haoming.com",
 };
 
 const INITIAL_HISTORY = ["Welcome to Shen Haoming's CLI", "Type 'help' to see available commands."];
@@ -326,7 +326,7 @@ export function useCliLogic() {
           addToHistory([
               "Contact Information:",
               "----------------------------------",
-              "Email:    lbb54188@gmail.com",
+              "Email:    hello@shen-haoming.com",
               "Phone:    +65 8761 3426",
               "Location: Singapore",
               "----------------------------------",

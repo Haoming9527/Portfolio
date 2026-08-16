@@ -1,10 +1,13 @@
 import { ExperienceClient } from "@/app/components/ExperienceClient";
 import { client } from "../lib/sanity";
-import type { Metadata } from "next";
+import { pageMeta } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Experience",
-};
+  description:
+    "Work experience and education of Shen Haoming, a software developer in Singapore focused on full-stack and AI engineering.",
+  path: "/experience",
+});
 
 async function getEducationData() {
   const query = `*[_type == 'education'] | order(orderRank asc) {

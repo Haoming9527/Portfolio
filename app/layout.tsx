@@ -12,6 +12,10 @@ import { LazyCli } from "./components/cli/LazyCli";
 import { NextPageButton } from "./components/NextPageButton";
 import { Analytics } from "@vercel/analytics/react";
 import { FaviconTheme } from "./components/FaviconTheme";
+import { ContactProvider } from "./components/ContactProvider";
+import { ContactDialog } from "./components/ContactDialog";
+import { JsonLd } from "./components/JsonLd";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "./lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,9 +30,32 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Shen Haoming - Software Developer",
-  description: "Portfolio and guestbook of Shen Haoming, a software developer",
-  metadataBase: new URL("https://shen-haoming.com"),
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: DEFAULT_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  keywords: ["Shen Haoming", "Haoming", "software developer", "Singapore", "full-stack", "AI engineering"],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_SG",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
   icons: {
     icon: [
       {
@@ -53,6 +80,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${sourceSerif.variable} antialiased`}>
+        <JsonLd />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-2XMBBZJPF4"
           strategy="lazyOnload"
@@ -73,7 +101,8 @@ export default function RootLayout({
           storageKey="portfolio-theme"
         >
           <FaviconTheme />
-          <CliProvider>
+          <ContactProvider>
+            <CliProvider>
             <header role="banner">
               <Navbar />
             </header>
@@ -85,8 +114,10 @@ export default function RootLayout({
             <BackToTop />
             <Chat />
             <LazyCli />
+            <ContactDialog />
             <Analytics />
-          </CliProvider>
+            </CliProvider>
+          </ContactProvider>
         </ThemeProvider>
       </body>
     </html>

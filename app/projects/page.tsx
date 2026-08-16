@@ -1,11 +1,14 @@
 import Image from "next/image";
 import { ProjectsCard } from "../lib/interface";
 import { client } from "../lib/sanity";
-import type { Metadata } from "next";
+import { pageMeta } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Projects",
-};
+  description:
+    "Projects by Shen Haoming — full-stack apps, AI workflows, and product work from a software developer in Singapore.",
+  path: "/projects",
+});
 
 async function getData() {
   const query = `*[_type == 'project'] | order(orderRank asc) {

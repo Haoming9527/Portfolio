@@ -2,6 +2,7 @@ import Image from "next/image";
 import profile from "../../public/profile.jpg";
 import { Card, CardContent } from "@/components/ui/card";
 import { HackerName } from "./HackerName";
+import { ContactTrigger } from "./ContactTrigger";
 
 export function Intro() {
   return (
@@ -29,12 +30,12 @@ export function Intro() {
               </p>
 
             <div className="intro-fade-in" style={{ animationDelay: "0.56s" }}>
-                <a
-                  href="mailto:lbb54188@gmail.com"
-                  className="group mt-6 inline-flex min-h-11 items-center rounded-md bg-slate-950 px-5 py-3 font-medium text-white transition-colors duration-200 hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:bg-white dark:text-slate-950 dark:hover:bg-primary dark:hover:text-primary-foreground"
-                >
-                  Get in touch
-                </a>
+                <ContactTrigger
+                  label="Get in touch"
+                  showIcon={false}
+                  variant="sweep"
+                  className="mt-6 min-h-11 px-5 py-3 text-base"
+                />
             </div>
             
             <div className="intro-fade-in flex gap-4 mt-4" style={{ animationDelay: "0.68s" }}>

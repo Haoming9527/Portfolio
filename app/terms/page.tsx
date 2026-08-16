@@ -1,17 +1,22 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Metadata } from "next";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { pageMeta } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Terms of Service",
-};
+  description:
+    "Terms of use for shen-haoming.com, the portfolio of software developer Shen Haoming.",
+  path: "/terms",
+});
 
 export default function Terms() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">
       <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold text-gray-900 dark:text-white">Terms of Service</CardTitle>
-          <p className="text-gray-600 dark:text-gray-400">Last updated: {new Date().toLocaleDateString()}</p>
+          <h1 className="font-display text-3xl font-bold leading-none tracking-tight text-gray-900 dark:text-white">
+            Terms of Service
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">Last updated: 16 August 2026</p>
           <p className="text-sm text-blue-600 font-medium">
             These terms are governed by Singapore law and comply with local regulations
           </p>
@@ -114,7 +119,7 @@ export default function Terms() {
               If you have any questions about these Terms of Service, please contact us at:
             </p>
             <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg mt-3">
-              <p className="text-gray-700 dark:text-gray-300"><strong>Email:</strong> lbb54188@gmail.com</p>
+              <p className="text-gray-700 dark:text-gray-300"><strong>Email:</strong> hello@shen-haoming.com</p>
               <p className="text-gray-700 dark:text-gray-300"><strong>Location:</strong> Singapore</p>
             </div>
           </section>

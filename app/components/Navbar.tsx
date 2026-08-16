@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import { ContactTrigger } from "./ContactTrigger";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
@@ -108,30 +108,7 @@ export function Navbar() {
             {/* Theme Toggle */}
             <ThemeToggle />
 
-            <Button
-              className="hidden sm:flex bg-slate-950 hover:bg-primary text-white border-0 transition-colors duration-200 font-semibold text-sm tracking-wide dark:bg-white dark:text-slate-950 dark:hover:bg-primary dark:hover:text-primary-foreground"
-              asChild
-            >
-              <a
-                href="mailto:lbb54188@gmail.com"
-                className="flex items-center space-x-2 hover:no-underline"
-              >
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-                <span>Contact</span>
-              </a>
-            </Button>
+            <ContactTrigger className="hidden sm:inline-flex" />
 
             {/* Mobile menu */}
             <div className="md:hidden">

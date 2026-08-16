@@ -2,11 +2,14 @@ import { Certificate } from "../lib/interface";
 import { Suspense } from "react";
 import { client } from "../lib/sanity";
 import CertificatesClient from "../components/CertificatesClient";
-import type { Metadata } from "next";
+import { pageMeta } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Certificates",
-};
+  description:
+    "Certificates and credentials earned by Shen Haoming in software development, cloud platforms, and AI tools.",
+  path: "/certificates",
+});
 
 async function getData() {
   const query = `*[_type == 'certificate'] | order(orderRank asc) {

@@ -1,17 +1,22 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Metadata } from "next";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { pageMeta } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Privacy Policy",
-};
+  description:
+    "How Shen Haoming’s portfolio collects and uses personal data, in line with Singapore’s PDPA.",
+  path: "/privacy",
+});
 
 export default function Privacy() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">
       <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold text-gray-900 dark:text-white">Privacy Policy</CardTitle>
-          <p className="text-gray-600 dark:text-gray-400">Last updated: {new Date().toLocaleDateString()}</p>
+          <h1 className="font-display text-3xl font-bold leading-none tracking-tight text-gray-900 dark:text-white">
+            Privacy Policy
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">Last updated: 16 August 2026</p>
           <p className="text-sm text-blue-600 font-medium">
             This policy complies with Singapore&apos;s <a href="https://www.pdpc.gov.sg/overview-of-pdpa/the-legislation/personal-data-protection-act" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-800">Personal Data Protection Act (PDPA) 2012</a>
           </p>
@@ -98,7 +103,7 @@ export default function Privacy() {
               For any questions about this Privacy Policy, data protection matters, or to exercise your rights under PDPA, please contact me:
             </p>
             <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg mt-3">
-              <p className="text-gray-700 dark:text-gray-300"><strong>Email:</strong> lbb54188@gmail.com</p>
+              <p className="text-gray-700 dark:text-gray-300"><strong>Email:</strong> hello@shen-haoming.com</p>
               <p className="text-gray-700 dark:text-gray-300"><strong>Response time:</strong> I will respond to your inquiry within 30 days as required by PDPA</p>
             </div>
           </section>
