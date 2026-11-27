@@ -6,31 +6,9 @@ import { usePathname } from "next/navigation";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
 import { ContactTrigger } from "./ContactTrigger";
+import { navigationItems } from "@/app/lib/navigation";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-
-export const navigationItems = [
-  {
-    name: "Home",
-    href: "/",
-  },
-  {
-    name: "Experience",
-    href: "/experience",
-  },
-  {
-    name: "Projects",
-    href: "/projects",
-  },
-  {
-    name: "Certificates",
-    href: "/certificates",
-  },
-  {
-    name: "Guestbook",
-    href: "/guestbook",
-  },
-];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -58,14 +36,14 @@ export function Navbar() {
                     alt=""
                     width={24}
                     height={24}
-                    className="h-6 w-auto object-contain dark:hidden"
+                    className="h-6 w-6 object-contain dark:hidden"
                   />
                   <Image
                     src="/icon_dark.png"
                     alt=""
                     width={24}
                     height={24}
-                    className="h-6 w-auto object-contain hidden dark:block"
+                    className="h-6 w-6 object-contain hidden dark:block"
                   />
                 </div>
                 <div className="absolute -inset-1 bg-gray-400/20 dark:bg-gray-600/20 rounded-lg blur opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
@@ -82,11 +60,12 @@ export function Navbar() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navigationItems.map((item, index) => (
+          <div className="hidden lg:flex items-center gap-5 xl:gap-8">
+            {navigationItems.map((item) => (
               <Link
-                key={index}
+                key={item.href}
                 href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
                 className={cn(
                   "relative text-sm font-semibold transition-all duration-200 hover:text-gray-900 dark:hover:text-white group tracking-wide hover:no-underline",
                   mounted && pathname === item.href
@@ -108,10 +87,12 @@ export function Navbar() {
             {/* Theme Toggle */}
             <ThemeToggle />
 
-            <ContactTrigger className="hidden sm:inline-flex" />
+            <div className="hidden sm:block">
+              <ContactTrigger />
+            </div>
 
             {/* Mobile menu */}
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <MobileMenu />
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { ExperienceClient } from "@/app/components/ExperienceClient";
+import { PageHeading } from "@/app/components/PageHeading";
 import { client } from "../lib/sanity";
 import { pageMeta } from "@/app/lib/seo";
 
@@ -49,14 +50,10 @@ export default async function ExperiencePage() {
   
   return (
     <div className="container mx-auto px-6 py-16 lg:py-20">
-      <div className="mb-12 text-center lg:mb-16">
-        <h1 className="font-display mb-4 text-4xl text-slate-950 animate-in fade-in slide-in-from-top-4 duration-700 dark:text-white sm:text-5xl lg:text-6xl">
-          Experience & Education
-        </h1>
-        <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-600 animate-in fade-in slide-in-from-top-4 duration-700 delay-200 dark:text-gray-400 sm:text-xl">
-          The studies, projects, and practical work shaping how I build software.
-        </p>
-      </div>
+      <PageHeading
+        title="Experience & Education"
+        description="The studies, projects, and practical work shaping how I build software."
+      />
 
       <ExperienceClient
         educationData={educationData}

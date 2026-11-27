@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { navigationItems } from "@/app/lib/navigation";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -31,7 +32,7 @@ export function Footer() {
                   alt=""
                   width={24}
                   height={24}
-                  className="h-6 w-auto hover:scale-110 transition-transform duration-200"
+                  className="h-6 w-6 hover:scale-110 transition-transform duration-200"
                 />
               </a>
               <a
@@ -46,14 +47,14 @@ export function Footer() {
                   alt=""
                   width={24}
                   height={24}
-                  className="h-6 w-auto hover:scale-110 transition-transform duration-200 dark:hidden"
+                  className="h-6 w-6 hover:scale-110 transition-transform duration-200 dark:hidden"
                 />
                 <Image
                   src="/github_dark.png"
                   alt=""
                   width={24}
                   height={24}
-                  className="h-6 w-auto hover:scale-110 transition-transform duration-200 hidden dark:block"
+                  className="h-6 w-6 hover:scale-110 transition-transform duration-200 hidden dark:block"
                 />
               </a>
             </div>
@@ -102,37 +103,16 @@ export function Footer() {
             <h4 className="text-lg text-gray-900 dark:text-white">
               Quick Links
             </h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-              <Link
-                href="/"
-                className="text-gray-600 hover:text-gray-900 dark:text-indigo-100/80 dark:hover:text-white transition-colors duration-200 text-sm"
-              >
-                Home
-              </Link>
-              <Link
-                href="/projects"
-                className="text-gray-600 hover:text-gray-900 dark:text-indigo-100/80 dark:hover:text-white transition-colors duration-200 text-sm"
-              >
-                Projects
-              </Link>
-              <Link
-                href="/experience"
-                className="text-gray-600 hover:text-gray-900 dark:text-indigo-100/80 dark:hover:text-white transition-colors duration-200 text-sm"
-              >
-                Experience
-              </Link>
-              <Link
-                href="/certificates"
-                className="text-gray-600 hover:text-gray-900 dark:text-indigo-100/80 dark:hover:text-white transition-colors duration-200 text-sm"
-              >
-                Certificates
-              </Link>
-              <Link
-                href="/guestbook"
-                className="text-gray-600 hover:text-gray-900 dark:text-indigo-100/80 dark:hover:text-white transition-colors duration-200 text-sm col-span-2"
-              >
-                Guestbook
-              </Link>
+            <div className="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-2">
+              {navigationItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-gray-600 hover:text-gray-900 dark:text-indigo-100/80 dark:hover:text-white transition-colors duration-200 text-sm"
+                >
+                  {item.name}
+                </Link>
+              ))}
             </div>
           </div>
         </div>

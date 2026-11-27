@@ -18,6 +18,12 @@ export default defineConfig({
           .title('Content')
           .items([
             orderableDocumentListDeskItem({
+              title: 'Achievements',
+              type: 'achievement',
+              S,
+              context,
+            }),
+            orderableDocumentListDeskItem({
               title: 'Projects',
               type: 'project',
               S,

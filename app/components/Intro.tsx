@@ -50,7 +50,7 @@ export function Intro() {
                   alt=""
                   width={24}
                   height={24}
-                  className="h-6 w-auto group-hover:scale-110 transition-transform duration-200"
+                  className="h-6 w-6 group-hover:scale-110 transition-transform duration-200"
                 />
                 LinkedIn
               </a>
@@ -66,14 +66,14 @@ export function Intro() {
                   alt=""
                   width={20}
                   height={20}
-                  className="h-5 w-auto dark:hidden group-hover:scale-110 transition-transform duration-200"
+                  className="h-5 w-5 dark:hidden group-hover:scale-110 transition-transform duration-200"
                 />
                 <Image
                   src="/github_dark.png"
                   alt=""
                   width={20}
                   height={20}
-                  className="h-5 w-auto hidden dark:block group-hover:scale-110 transition-transform duration-200"
+                  className="h-5 w-5 hidden dark:block group-hover:scale-110 transition-transform duration-200"
                 />
                 GitHub
               </a>

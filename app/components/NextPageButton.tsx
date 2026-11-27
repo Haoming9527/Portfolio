@@ -4,14 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const ROUTES = [
-  { path: "/", name: "Experience", next: "/experience" },
-  { path: "/experience", name: "Projects", next: "/projects" },
-  { path: "/projects", name: "Certificates", next: "/certificates" },
-  { path: "/certificates", name: "Guestbook", next: "/guestbook" },
-  { path: "/guestbook", name: "Home", next: "/" },
-];
+import { navigationItems } from "@/app/lib/navigation";
 
 export function NextPageButton() {
   const [show, setShow] = useState(false);
@@ -19,7 +12,7 @@ export function NextPageButton() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const currentRoute = ROUTES.find((r) => r.path === pathname);
+  const pageIndex = navigationItems.findIndex((item) => item.href === pathname);
 
   useEffect(() => {
     setMounted(true);
@@ -44,7 +37,9 @@ export function NextPageButton() {
     };
   }, [pathname]);
 
-  if (!mounted || !currentRoute) return null;
+  if (!mounted || pageIndex === -1) return null;
+
+  const nextPage = navigationItems[(pageIndex + 1) % navigationItems.length];
 
   return (
     <div
@@ -58,10 +53,10 @@ export function NextPageButton() {
         }`}
       >
         <Button
-          onClick={() => router.push(currentRoute.next)}
+          onClick={() => router.push(nextPage.href)}
           className="rounded-full bg-slate-950 hover:bg-primary text-white px-8 h-16 text-lg font-semibold group flex items-center justify-center gap-3 border border-slate-800 transition-colors dark:bg-white dark:text-slate-950 dark:hover:bg-primary dark:hover:text-primary-foreground"
         >
-          <span className="leading-none translate-y-[1px]">Go to {currentRoute.name}</span>
+          <span className="leading-none translate-y-[1px]">Go to {nextPage.name}</span>
           <ArrowRight className="size-5 group-hover:translate-x-1 transition-transform" />
         </Button>
       </div>

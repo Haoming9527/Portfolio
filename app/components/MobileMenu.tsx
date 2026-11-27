@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
-import { navigationItems } from "./Navbar";
+import { navigationItems } from "@/app/lib/navigation";
 import { ContactTrigger } from "./ContactTrigger";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export function MobileMenu() {
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="w-[280px] bg-white/95 dark:bg-gray-950/95 backdrop-blur-md border-l border-gray-200 dark:border-gray-800"
+        className="w-[280px] overflow-y-auto bg-white/95 dark:bg-gray-950/95 backdrop-blur-md border-l border-gray-200 dark:border-gray-800"
       >
         <SheetHeader className="border-b border-gray-200 dark:border-gray-800 pb-4">
           <SheetTitle className="text-left text-xl font-bold text-gray-900 dark:text-white tracking-tight">
@@ -53,10 +53,11 @@ export function MobileMenu() {
         </SheetHeader>
 
         <div className="flex flex-col space-y-2 py-6">
-          {navigationItems.map((item, index) => (
+          {navigationItems.map((item) => (
             <Link
-              key={index}
+              key={item.href}
               href={item.href}
+              aria-current={location === item.href ? "page" : undefined}
               className={cn(
                 "group flex items-center px-4 py-3 text-base font-semibold rounded-lg transition-all duration-200 tracking-wide relative",
                 mounted && location === item.href

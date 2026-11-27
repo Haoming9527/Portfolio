@@ -34,7 +34,7 @@ export default async function CertificatesPage() {
     <div className="container mx-auto px-6 py-16">
       <div className="text-center mb-16 relative">
         <h1 className="font-display text-5xl lg:text-6xl mb-6 text-slate-950 dark:text-white animate-in fade-in slide-in-from-top-4 duration-1000">
-          Certificates & Achievements
+          Certificates
         </h1>
         <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed animate-in fade-in slide-in-from-top-4 duration-700 delay-200">
           Credentials from the tools, platforms, and systems I have taken seriously enough to study.
