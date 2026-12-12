@@ -1,4 +1,8 @@
-import { Html, Head, Main, NextScript } from "next/document";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Html, Main, NextScript } from "next/document";
+import { InlineHead as Head } from "../landing/InlineHead";
+import { HomeAnalytics } from "../landing/HomeAnalytics";
 
 // Apply the same selection as next-themes before the first paint.
 const theme = `(function(){
@@ -10,37 +14,33 @@ const theme = `(function(){
   document.documentElement.style.colorScheme = mode;
 })();`;
 
-const analytics = `window.dataLayer = window.dataLayer || [];
-function gtag(){ dataLayer.push(arguments); }
-gtag('js', new Date());
-gtag('config', 'G-2XMBBZJPF4');`;
+// This entry only wires up the shell. The panels and the WebGL worker
+// still load on demand, with absolute URLs that work in either location.
+let startup: string | undefined;
+function HomeStartup() {
+  try {
+    startup ??= readFileSync(join(process.cwd(), "public/home-assets/start.js"), "utf8");
+    if (startup && !/<\/script/i.test(startup)) {
+      return <script type="module" dangerouslySetInnerHTML={{ __html: startup }} />;
+    }
+  } catch {
+    // Hosts may serve public files separately from the ISR function.
+  }
+  return <script type="module" defer src="/home-assets/start.js" />;
+}
 
 export default function Document() {
   return (
     <Html lang="en" data-scroll-behavior="smooth">
       <Head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
-        {process.env.NODE_ENV === "development" && (
-          // The development-only sheet is generated along with the panel bundles.
-          // eslint-disable-next-line @next/next/no-css-tags
-          <link rel="stylesheet" href="/home-assets/utilities.css" />
-        )}
       </Head>
       <body id="top" className="antialiased">
         <Main />
         <NextScript />
-        {process.env.NODE_ENV === "production" && (
-          <script type="module" defer src="/home-assets/start.js" />
-        )}
+        {process.env.NODE_ENV === "production" && <HomeStartup />}
         {process.env.VERCEL && <script defer src="/_vercel/insights/script.js" data-sdkn="@vercel/analytics" />}
-        {process.env.VERCEL_ENV === "production" && (
-          <>
-            {/* This static document has no Next.js client runtime for next/script. */}
-            {/* eslint-disable-next-line @next/next/next-script-for-ga */}
-            <script async src="https://www.googletagmanager.com/gtag/js?id=G-2XMBBZJPF4" />
-            <script dangerouslySetInnerHTML={{ __html: analytics }} />
-          </>
-        )}
+        {process.env.VERCEL_ENV === "production" && <HomeAnalytics />}
       </body>
     </Html>
   );

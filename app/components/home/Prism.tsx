@@ -8,11 +8,13 @@ export function Prism({ children }: { children: ReactNode }) {
   return (
     <div className={styles.chapter}>
       <section className={styles.hero} data-prism="" aria-label="Introduction">
-        {/* Pre-encoded transparent frames keep the first paint independent of WebGL. */}
+        {/* Use vh for resource selection. Phone preload scanners may resolve
+            svh differently before layout and download two adjacent sizes. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.still} alt="" aria-hidden width="640" height="640"
-          src="/iris-640.avif" srcSet="/iris-400.avif 400w, /iris-640.avif 640w"
-          sizes="(max-width: 760px) and (orientation: portrait) min(90vw, 42svh), min(47vw, 73svh)"
+          src="/iris-640.avif"
+          srcSet="/iris-320.avif 320w, /iris-400.avif 400w, /iris-480.avif 480w, /iris-536.avif 536w, /iris-640.avif 640w"
+          sizes="(max-width: 760px) and (orientation: portrait) min(94vw, 43vh), min(47vw, 73vh)"
           fetchPriority="high" loading="eager" />
         <div className={styles.track} aria-hidden>
           <div>{Array(4).fill(SITE_NAME).join(" · ")}</div>

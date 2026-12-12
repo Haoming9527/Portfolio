@@ -17,8 +17,10 @@ function stylesheet(name: string) {
 }
 
 function loadPanels() {
+  // Resolve from the site root whether this entry runs inline or from a file.
+  const url = "/home-assets/panels.js";
   return Promise.all([
-    import("./panels.js"),
+    import(url) as Promise<typeof import("./panels")>,
     stylesheet("utilities.css"),
     stylesheet("panels.css"),
   ]);

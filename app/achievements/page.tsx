@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, Award } from "lucide-react";
 import { PageHeading } from "@/app/components/layout/PageHeading";
+import { ShowMoreList } from "@/app/components/portfolio/ShowMoreList";
 import { getAchievements, type Achievement } from "@/app/lib/achievements";
 import { pageMeta } from "@/app/lib/seo";
 import styles from "./achievements.module.css";
@@ -35,7 +36,7 @@ function AchievementCard({ achievement }: { achievement: Achievement }) {
   );
 
   return (
-    <li className={styles.card}>
+    <li className={styles.card} tabIndex={source ? undefined : -1}>
       {source ? (
         <a className={styles.content} href={source.href} target="_blank" rel="noopener noreferrer">
           {content}
@@ -57,9 +58,9 @@ export default async function AchievementsPage() {
         description="Hackathon results, scholarships, and project awards from my work."
       />
       {achievements.length ? (
-        <ul className={styles.grid}>
+        <ShowMoreList className={styles.grid}>
           {achievements.map((achievement) => <AchievementCard key={achievement._id} achievement={achievement} />)}
-        </ul>
+        </ShowMoreList>
       ) : (
         <p className="text-slate-600 dark:text-slate-300">No achievements have been published yet.</p>
       )}

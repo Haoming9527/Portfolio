@@ -1,6 +1,7 @@
 import Head from "next/head";
 import localFont from "next/font/local";
 import { useEffect } from "react";
+import { preinit } from "react-dom";
 import type { GetStaticProps } from "next";
 import { client } from "../app/lib/sanity";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "../app/lib/seo";
@@ -27,11 +28,21 @@ const geist = localFont({
 });
 
 type Props = { tools: Technology[] };
+// Dev calls getStaticProps for every refresh. Match the production ISR window.
+const refreshSeconds = 30;
+let cachedPreview: { props: Props; until: number } | undefined;
 export const getStaticProps: GetStaticProps<Props> = async () => {
+  if (process.env.NODE_ENV === "development" && cachedPreview && cachedPreview.until > Date.now()) {
+    return { props: cachedPreview.props, revalidate: refreshSeconds };
+  }
   const tools = await client.fetch<Technology[]>(
     '*[_type == "technology"] | order(orderRank asc) { name, _id, link }'
   );
-  return { props: { tools }, revalidate: 30 };
+  const props = { tools };
+  if (process.env.NODE_ENV === "development") {
+    cachedPreview = { props, until: Date.now() + refreshSeconds * 1000 };
+  }
+  return { props, revalidate: refreshSeconds };
 };
 
 // In development Next.js does hydrate pages to support Fast Refresh.
@@ -40,11 +51,21 @@ function PreviewControls() {
   useEffect(() => {
     const disposeScene = initPrism(document);
     const disposeNav = initNavigation(document);
+    const controller = new AbortController();
+    const preparePanel = (event: Event) => {
+      if (!(event.target as Element).closest("[data-panel], [data-cli-name]")) return;
+      preinit("/home-assets/utilities.css", { as: "style" });
+      controller.abort();
+    };
+    for (const type of ["pointerdown", "focusin", "click"]) {
+      document.addEventListener(type, preparePanel, { capture: true, signal: controller.signal });
+    }
     const name = document.querySelector<HTMLElement>("[data-cli-name]");
     const terminal = document.querySelector<HTMLElement>("header [data-panel=terminal]");
     name?.addEventListener("dblclick", openCli);
     terminal?.addEventListener("click", openCli);
     return () => {
+      controller.abort();
       disposeScene();
       disposeNav();
       name?.removeEventListener("dblclick", openCli);

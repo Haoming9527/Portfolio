@@ -7,8 +7,10 @@ export async function buildHome() {
   const { build } = await import("esbuild");
   const { default: postcss } = await import("postcss");
   const { default: tailwind } = await import("@tailwindcss/postcss");
+  const { copyLibFiles } = await import("@qwik.dev/partytown/utils");
   const outdir = resolve("public/home-assets");
   await mkdir(outdir, { recursive: true });
+  await copyLibFiles(resolve(outdir, "partytown"), { debugDir: false });
   const shared = {
     bundle: true, minify: true, target: "es2022", outdir,
     define: { "process.env.NODE_ENV": '"production"' },
@@ -25,7 +27,6 @@ export async function buildHome() {
     ...shared,
     entryPoints: { start: "landing/start.ts", sculpture: "app/components/home/sculpture.worker.ts" },
     format: "esm",
-    external: ["./panels.js"],
   });
 
   const from = resolve("app/globals.css");

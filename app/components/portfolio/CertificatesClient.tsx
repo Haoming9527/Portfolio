@@ -10,6 +10,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogTitle,
 } from "@/components/ui/dialog";
 import type { Certificate } from "../../lib/interface";
+import { ShowMoreList } from "./ShowMoreList";
 
 const tagOrder = [
   "Programming", "Design", "IT", "Cybersecurity", "AI",
@@ -48,6 +49,7 @@ export default function CertificatesClient({ certificates }: { certificates: Cer
   const [topic, setTopic] = useState("All");
   const [search, setSearch] = useState("");
   const [issuer, setIssuer] = useState<string | null>(null);
+  const [rootLimit, setRootLimit] = useState(0);
   const backButton = useRef<HTMLButtonElement>(null);
   const folderTriggerId = useRef("");
   const previewTrigger = useRef<HTMLButtonElement | null>(null);
@@ -73,6 +75,7 @@ export default function CertificatesClient({ certificates }: { certificates: Cer
   }, [issuer]);
 
   function selectTopic(value: string) {
+    if (value !== topic) setRootLimit(0);
     setTopic(value);
     setIssuer(null);
   }
@@ -94,6 +97,7 @@ export default function CertificatesClient({ certificates }: { certificates: Cer
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
+              setRootLimit(0);
               setIssuer(null);
             }}
             className="h-12 w-full min-w-0 rounded-[12px] border bg-card pr-4 pl-11 text-base placeholder:text-muted-foreground focus:border-primary"
@@ -142,7 +146,11 @@ export default function CertificatesClient({ certificates }: { certificates: Cer
       )}
 
       {groups.length ? (
-        <ul className="mt-7 grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ShowMoreList
+          key={issuer ?? ""}
+          limitState={issuer ? undefined : [rootLimit, setRootLimit]}
+          className="mt-7 grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-4"
+        >
           {groups.map((group, index) => {
             const cert = group[0];
             const folder = group.length > 1;
@@ -168,7 +176,7 @@ export default function CertificatesClient({ certificates }: { certificates: Cer
               </li>
             );
           })}
-        </ul>
+        </ShowMoreList>
       ) : (
         <div className="mt-8 border-t py-14">
           <h2 className="text-2xl font-semibold">
@@ -178,6 +186,7 @@ export default function CertificatesClient({ certificates }: { certificates: Cer
             <button
               onClick={() => {
                 setSearch("");
+                setRootLimit(0);
                 selectTopic("All");
               }}
               className="mt-3 min-h-11 cursor-pointer font-medium text-primary hover:underline"
@@ -248,7 +257,7 @@ function CertificatePreview({ group, eager }: { group: Certificate[]; eager: boo
               loading={eager ? "eager" : "lazy"}
               width={preview.dimensions?.width || 960}
               height={preview.dimensions?.height || 720}
-              sizes="(min-width: 1024px) 330px, (min-width: 640px) 40vw, 75vw"
+              sizes="(min-width: 1280px) 224px, (min-width: 1024px) 19vw, (min-width: 768px) 38vw, 75vw"
               className={`relative h-auto max-h-full w-auto max-w-full object-contain shadow-md ${folder ? "-rotate-3 bg-white motion-safe:transition-transform motion-safe:group-hover:-rotate-5" : ""}`}
             />
           </span>
