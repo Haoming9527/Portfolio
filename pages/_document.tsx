@@ -35,9 +35,9 @@ export default function Document() {
         {process.env.VERCEL && <script defer src="/_vercel/insights/script.js" data-sdkn="@vercel/analytics" />}
         {process.env.VERCEL_ENV === "production" && (
           <>
-            <script async src="https://www.googletagmanager.com/gtag/js?id=G-2XMBBZJPF4" />
             {/* This static document has no Next.js client runtime for next/script. */}
             {/* eslint-disable-next-line @next/next/next-script-for-ga */}
+            <script async src="https://www.googletagmanager.com/gtag/js?id=G-2XMBBZJPF4" />
             <script dangerouslySetInnerHTML={{ __html: analytics }} />
           </>
         )}
