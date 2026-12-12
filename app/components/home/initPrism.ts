@@ -83,7 +83,6 @@ export function initPrism(root: Document): () => void {
     hero.addEventListener("pointerdown", start, first);
     view.addEventListener("wheel", start, first);
     view.addEventListener("scroll", start, first);
-    view.addEventListener("keydown", start, first);
   }
   toggle.addEventListener("click", () => {
     start();
@@ -101,12 +100,20 @@ export function initPrism(root: Document): () => void {
     const distance = chapterHeight - viewport.height;
     const progress = distance > 0 ? Math.min(1, Math.max(0, view.scrollY / distance * 0.79)) : 0;
     if (progress === travel) return;
+    // The title, ticker and colour wash run during different parts of the
+    // scroll. Avoid invalidating inherited styles on the entire hero for
+    // values that are still at their start or end stops.
+    if (progress < 0.25 || travel < 0.25) {
+      hero.style.setProperty("--exit", String(Math.min(1, progress * 4)));
+    }
+    if (progress >= 0.25) hero.style.setProperty("--progress", String(progress));
+    if ((progress >= 0.25) !== (travel >= 0.25)) {
+      hero.toggleAttribute("data-exited", progress >= 0.25);
+    }
+    if (progress > 0.71 || travel > 0.71) {
+      hero.style.setProperty("--wash", String(Math.max(0, Math.min(1, (progress - 0.71) * 5.5))));
+    }
     travel = progress;
-    const exit = Math.min(1, progress * 4);
-    hero.style.setProperty("--exit", String(exit));
-    hero.style.setProperty("--progress", String(progress));
-    hero.style.setProperty("--wash", String(Math.max(0, Math.min(1, (progress - 0.71) * 5.5))));
-    hero.toggleAttribute("data-exited", exit === 1);
     send({ travel });
   };
   const scroll = () => {

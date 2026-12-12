@@ -21,12 +21,14 @@ function HomeStartup() {
   try {
     startup ??= readFileSync(join(process.cwd(), "public/home-assets/start.js"), "utf8");
     if (startup && !/<\/script/i.test(startup)) {
-      return <script type="module" dangerouslySetInnerHTML={{ __html: startup }} />;
+      // The bundle is self-contained and follows the complete page markup.
+      // Run it before layout so the clock and controls paint in their final state.
+      return <script dangerouslySetInnerHTML={{ __html: startup }} />;
     }
   } catch {
     // Hosts may serve public files separately from the ISR function.
   }
-  return <script type="module" defer src="/home-assets/start.js" />;
+  return <script defer src="/home-assets/start.js" />;
 }
 
 export default function Document() {

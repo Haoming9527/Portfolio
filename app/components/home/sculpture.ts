@@ -3,14 +3,30 @@
 function plateMesh() {
   const positions: number[] = [];
   const indices: number[] = [];
+  // The shader derives the normal from the corner, so adjacent faces
+  // can share edge vertices without changing the bevel.
+  const corners = new Map<string, number>();
   for (let axis = 0; axis < 3; axis++) {
     for (const side of [-2, 2]) {
+      const face: number[] = [];
       for (const y of [-2, -1, 1, 2]) {
         for (const x of [-2, -1, 1, 2]) {
-          const start = positions.length / 3;
           const coords = [x, y, side];
-          positions.push(coords[axis], coords[(axis + 1) % 3], coords[(axis + 2) % 3]);
-          if (x !== 2 && y !== 2) indices.push(start, start+1, start+4, start+1, start+5, start+4);
+          const corner = [coords[axis], coords[(axis + 1) % 3], coords[(axis + 2) % 3]];
+          const key = corner.join(",");
+          let index = corners.get(key);
+          if (index === undefined) {
+            index = positions.length / 3;
+            corners.set(key, index);
+            positions.push(...corner);
+          }
+          face.push(index);
+        }
+      }
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          const i = row * 4 + col;
+          indices.push(face[i], face[i + 1], face[i + 4], face[i + 1], face[i + 5], face[i + 4]);
         }
       }
     }
@@ -224,9 +240,13 @@ export function createSculpture(canvas: OffscreenCanvas) {
     resize({ width, height, pixelRatio, badgeTop }: Viewport) {
       if (!width || !height) return;
       const density = Math.min(pixelRatio, 2, Math.sqrt(2400000 / (width * height)));
-      canvas.width = Math.round(width * density);
-      canvas.height = Math.round(height * density);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      const pixelWidth = Math.round(width * density);
+      const pixelHeight = Math.round(height * density);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+        if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+        gl.viewport(0, 0, pixelWidth, pixelHeight);
+      }
       // Keep the plates clear of the title, including short phone screens.
       if (badgeTop !== null) {
         const top = 83;

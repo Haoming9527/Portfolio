@@ -1,8 +1,6 @@
 .about {
   background: #4430d8;
   color: #fff;
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto clamp(54rem, 73vw, 82rem);
   padding-top: clamp(3.5rem, 6vw, 6rem);
   overflow: clip;
 }
@@ -31,6 +29,8 @@
 }
 
 .portrait {
+  /* Keep its square in the grid while the frame and photo are off screen. */
+  content-visibility: auto;
   grid-column: 2;
   grid-row: 2;
   align-self: center;
@@ -64,6 +64,9 @@
 }
 
 .bio {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 28rem;
+  overflow-clip-margin: 8px;
   padding: clamp(2.75rem, 5.4vw, 6rem) 0 clamp(4rem, 6vw, 6rem);
   max-width: 40rem;
 }

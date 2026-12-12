@@ -81,7 +81,8 @@ export function initNavigation(root: Document): () => void {
       icon.type = "image/x-icon";
       root.head.appendChild(icon);
     }
-    icon.href = html.classList.contains("dark") ? "/favicon-dark.ico" : "/favicon-light.ico";
+    const href = html.classList.contains("dark") ? "/favicon-dark.ico" : "/favicon-light.ico";
+    if (icon.getAttribute("href") !== href) icon.href = href;
   }
 
   syncIcon();

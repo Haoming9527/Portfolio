@@ -85,8 +85,7 @@ export default function Home({ tools }: Props) {
         <meta name="application-name" content={SITE_NAME} />
         <link rel="canonical" href={SITE_URL} />
         <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="icon" href="/favicon-light.ico" media="(prefers-color-scheme: light)" />
-        <link rel="icon" href="/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" href="/favicon-dark.ico" data-theme-favicon="" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={SITE_URL} />
         <meta property="og:site_name" content={SITE_NAME} />

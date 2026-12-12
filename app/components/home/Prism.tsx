@@ -4,6 +4,10 @@ import { SITE_NAME, SITE_ROLE } from "../../lib/seo";
 import { LocalTime } from "./LocalTime";
 import styles from "./Intro.module.css";
 
+// Turbopack reports 100w for every imported AVIF. Use the encoded widths.
+const irisUrl = (width: number) => `/iris-${width}.avif?v=${process.env.NEXT_PUBLIC_IRIS_REVISION}`;
+const irisSources = [320, 400, 480, 536, 640].map(width => `${irisUrl(width)} ${width}w`).join(", ");
+
 export function Prism({ children }: { children: ReactNode }) {
   return (
     <div className={styles.chapter}>
@@ -12,8 +16,7 @@ export function Prism({ children }: { children: ReactNode }) {
             svh differently before layout and download two adjacent sizes. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.still} alt="" aria-hidden width="640" height="640"
-          src="/iris-640.avif"
-          srcSet="/iris-320.avif 320w, /iris-400.avif 400w, /iris-480.avif 480w, /iris-536.avif 536w, /iris-640.avif 640w"
+          src={irisUrl(640)} srcSet={irisSources}
           sizes="(max-width: 760px) and (orientation: portrait) min(94vw, 43vh), min(47vw, 73vh)"
           fetchPriority="high" loading="eager" />
         <div className={styles.track} aria-hidden>

@@ -1,22 +1,20 @@
 import type { Technology as Tool } from "../../lib/interface";
-import { getImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight, Github, Linkedin } from "lucide-react";
-import profile from "../../../public/profile.jpg";
+import small from "../../../build/portrait-320.webp";
+import medium from "../../../build/portrait-544.webp";
+import large from "../../../build/portrait-816.webp";
+import full from "../../../build/portrait-1088.webp";
 import { profiles } from "../../lib/navigation";
 import { SITE_NAME } from "../../lib/seo";
 import { Technology } from "./Technology";
 import { OpenTerminal } from "../cli/OpenTerminal";
 import styles from "./About.module.css";
 
+const portraitSources = [small, medium, large, full]
+  .map(image => `${image.src} ${image.width}w`).join(", ");
+
 function Portrait() {
-  const { props } = getImageProps({
-    src: profile,
-    alt: SITE_NAME,
-    sizes: "(max-width: 800px) 68vw, (max-width: 1680px) 33vw, 540px",
-    loading: "lazy",
-    fetchPriority: "low",
-  });
   return (
     <div className={styles.portrait}>
       <svg className={styles.frames} viewBox="-260 -260 520 520" aria-hidden>
@@ -34,9 +32,11 @@ function Portrait() {
         ))}
       </svg>
       <div className={styles.photo}>
-        {/* Generate responsive URLs on the server for this below-fold photo. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...props} alt={SITE_NAME} />
+        <img src={medium.src} srcSet={portraitSources} alt={SITE_NAME}
+          sizes="(max-width: 800px) min(58vw, 396px), min(33vw, 488px)"
+          width={medium.width} height={medium.height}
+          loading="lazy" fetchPriority="low" decoding="async" />
       </div>
     </div>
   );
