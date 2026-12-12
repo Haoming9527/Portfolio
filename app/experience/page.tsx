@@ -1,12 +1,12 @@
-import { ExperienceClient } from "@/app/components/ExperienceClient";
-import { PageHeading } from "@/app/components/PageHeading";
+import { ExperienceClient } from "@/app/components/portfolio/ExperienceClient";
+import { PageHeading } from "@/app/components/layout/PageHeading";
 import { client } from "../lib/sanity";
 import { pageMeta } from "@/app/lib/seo";
 
 export const metadata = pageMeta({
   title: "Experience",
   description:
-    "Work experience and education of Shen Haoming, a software developer in Singapore focused on full-stack and AI engineering.",
+    "Work experience and education of Shen Haoming, an AI engineer in Singapore.",
   path: "/experience",
 });
 
@@ -49,10 +49,10 @@ export default async function ExperiencePage() {
   ]);
   
   return (
-    <div className="container mx-auto px-6 py-16 lg:py-20">
+    <div className="mx-auto max-w-7xl px-6 pt-16 lg:pt-20">
       <PageHeading
-        title="Experience & Education"
-        description="The studies, projects, and practical work shaping how I build software."
+        title="Experience"
+        description="My work in AI engineering and automation, student leadership roles and education in Singapore."
       />
 
       <ExperienceClient

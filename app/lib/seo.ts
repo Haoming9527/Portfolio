@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://shen-haoming.com";
 export const SITE_NAME = "Shen Haoming";
-export const DEFAULT_TITLE = "Shen Haoming — Software Developer";
+export const SITE_ROLE = "AI Engineer";
+export const DEFAULT_TITLE = `${SITE_NAME} — ${SITE_ROLE}`;
 export const DEFAULT_DESCRIPTION =
-  "Shen Haoming is a software developer in Singapore building full-stack products, AI workflows, and agentic systems.";
+  "Shen Haoming is an AI engineer in Singapore. He builds agents that use tools to find data and automate workflows.";
 
 export function pageMeta({
   title,

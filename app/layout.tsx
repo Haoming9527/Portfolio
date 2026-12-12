@@ -1,32 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
-import { Navbar } from "./components/Navbar";
-import { Footer } from "./components/Footer";
-import { ThemeProvider } from "./components/ThemeProvider";
-import { BackToTop } from "./components/BackToTop";
-import { Chat } from "./components/Chat";
+import { Navbar } from "./components/layout/Navbar";
+import { FaviconTheme } from "./components/layout/FaviconTheme";
+import { Footer } from "./components/layout/Footer";
+import { ThemeProvider } from "./components/layout/ThemeProvider";
 import { CliProvider } from "./components/cli/CliContext";
 import { LazyCli } from "./components/cli/LazyCli";
-import { NextPageButton } from "./components/NextPageButton";
 import { Analytics } from "@vercel/analytics/react";
-import { FaviconTheme } from "./components/FaviconTheme";
-import { ContactProvider } from "./components/ContactProvider";
-import { ContactDialog } from "./components/ContactDialog";
-import { JsonLd } from "./components/JsonLd";
+import { ContactProvider } from "./components/contact/ContactProvider";
+import { JsonLd } from "./components/layout/JsonLd";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "./lib/seo";
 
-const geistSans = Geist({
+const GeistSans = localFont({
+  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
-  subsets: ["latin"],
-  display: "swap",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -39,7 +29,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
-  keywords: ["Shen Haoming", "Haoming", "software developer", "Singapore", "full-stack", "AI engineering"],
+  keywords: ["Shen Haoming", "Haoming", "AI engineer", "Singapore", "AI agents", "AI workflow", "full-stack development"],
   alternates: {
     canonical: "/",
   },
@@ -58,16 +48,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      {
-        url: "/favicon-light.ico",
-        media: "(prefers-color-scheme: light)",
-        type: "image/x-icon",
-      },
-      {
-        url: "/favicon-dark.ico",
-        media: "(prefers-color-scheme: dark)",
-        type: "image/x-icon",
-      },
+      { url: "/favicon-light.ico", media: "(prefers-color-scheme: light)" },
+      { url: "/favicon-dark.ico", media: "(prefers-color-scheme: dark)" },
     ],
   },
 };
@@ -78,44 +60,35 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${sourceSerif.variable} antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body id="top" className={`${GeistSans.variable} antialiased`}>
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <JsonLd />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-2XMBBZJPF4"
-          strategy="lazyOnload"
-        />
-        <Script id="google-analytics" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-2XMBBZJPF4');
-          `}
-        </Script>
-
-
-
-        <ThemeProvider
-          defaultTheme="system"
-          storageKey="portfolio-theme"
-        >
+        {process.env.VERCEL_ENV === "production" && (
+          <>
+            <Script
+              src="https://www.googletagmanager.com/gtag/js?id=G-2XMBBZJPF4"
+              strategy="lazyOnload"
+            />
+            <Script id="google-analytics" strategy="lazyOnload">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-2XMBBZJPF4');
+              `}
+            </Script>
+          </>
+        )}
+        <ThemeProvider defaultTheme="dark" storageKey="portfolio-theme">
           <FaviconTheme />
           <ContactProvider>
             <CliProvider>
-            <header role="banner">
               <Navbar />
-            </header>
-            <main role="main" id="main-content">
-              {children}
-            </main>
-            <NextPageButton />
-            <Footer />
-            <BackToTop />
-            <Chat />
-            <LazyCli />
-            <ContactDialog />
-            <Analytics />
+              <main id="main-content">{children}</main>
+              <Footer />
+              <LazyCli />
+              {process.env.VERCEL && <Analytics />}
             </CliProvider>
           </ContactProvider>
         </ThemeProvider>

@@ -12,15 +12,6 @@ export const technologyType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-    name: "icon",
-    title: "Icon",
-    type: "image",
-    options: {
-        hotspot: true,
-    },
-    validation: (Rule) => Rule.required(),
-    }),
-    defineField({
         name: "link",
         title: "Technology Link",
         type: "url",
@@ -37,7 +28,6 @@ export const technologyType = defineType({
   preview: {
     select: {
       title: "name",
-      media: "icon",
       subtitle: "link",
     },
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useState, ReactNode } from "react";
 
 interface CliContextProps {
   isOpen: boolean;
@@ -17,10 +17,10 @@ export function CliProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
 
-  const openCli = () => {
+  const openCli = useCallback(() => {
       setIsOpen(true);
       setIsMinimized(false);
-  };
+  }, []);
   
   const closeCli = () => setIsOpen(false);
   

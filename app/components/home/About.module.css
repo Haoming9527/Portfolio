@@ -1,0 +1,265 @@
+.about {
+  background: #4430d8;
+  color: #fff;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto clamp(54rem, 73vw, 82rem);
+  padding-top: clamp(3.5rem, 6vw, 6rem);
+  overflow: clip;
+}
+
+.about :focus-visible { outline-color: white; }
+
+.poster {
+  width: min(90%, 98rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 47% minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+}
+
+.heading {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  justify-content: space-between;
+  font-size: min(19.6vw, 21.4rem);
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  padding-right: 0.055em;
+}
+
+.portrait {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: end;
+  position: relative;
+  width: min(98%, 44rem);
+  margin-block: 1.5rem 3.5rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.frames {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.photo {
+  position: relative;
+  width: 69.2%;
+  box-shadow: 0 12px 32px #120b5e4d;
+  background: white;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bio {
+  padding: clamp(2.75rem, 5.4vw, 6rem) 0 clamp(4rem, 6vw, 6rem);
+  max-width: 40rem;
+}
+
+.bio p {
+  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.bio p:first-child {
+  font-size: clamp(1.65rem, 2.5vw, 2.65rem);
+  font-weight: 480;
+  line-height: 1.14;
+  letter-spacing: -0.045em;
+}
+
+.bio p + p { margin-top: 1.1em; }
+
+.bio code {
+  background: #302099;
+  border-radius: 0.25em;
+  padding: 0.1em 0.3em;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+
+.links, .links > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(1rem, 1.8vw, 2rem);
+}
+
+.links {
+  margin-top: clamp(1.25rem, 2vw, 2rem);
+  font-size: clamp(1rem, 1.2vw, 1.25rem);
+}
+
+.links :is(a, button):hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.tools {
+  border-block: 1px solid rgb(255 255 255 / 48%);
+  margin-top: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 50rem) {
+  .poster {
+    width: min(89%, 38rem);
+    grid-template-columns: 1fr;
+  }
+
+  .heading { font-size: min(19vw, 8.25rem); }
+  .portrait {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    width: 94%;
+    margin: 1.5rem 0 0;
+  }
+  .bio { padding-top: 2rem; }
+}
+
+@media (max-width: 23rem) {
+  .links { font-size: 0.92rem; }
+  .links :is(a, button) { gap: 0.4rem; }
+}
+
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 21rem;
+  position: relative;
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--border);
+  transform-origin: left;
+}
+
+@keyframes spin {
+  from { transform: rotate(-54deg); }
+  to { transform: rotate(36deg); }
+}
+@keyframes meet {
+  from { transform: translate(var(--from), 25%) rotate(var(--tilt)); }
+  to { transform: none; }
+}
+
+@keyframes settle {
+  from { transform: translateY(1.25rem); }
+  to { transform: none; }
+}
+
+@keyframes trace {
+  from { transform: scaleX(0); background: var(--signal); }
+  to { transform: scaleX(1); background: var(--border); }
+}
+
+/* The unanimated frame is the default, including for direct anchor visits
+   on browsers without named view timelines. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (view-timeline-name: --portrait) and (animation-range: entry 0% cover 20%) {
+    .frames, .heading span, .bio p, .links,
+    .footer::before, .contact, .footer nav a {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: ease-out;
+    }
+
+    .portrait { view-timeline-name: --portrait; }
+
+    .frames {
+      animation-name: spin;
+      animation-timing-function: linear;
+      animation-timeline: --portrait;
+      animation-range: entry 0% exit 100%;
+    }
+
+    .heading { view-timeline-name: --heading; }
+
+    .heading span {
+      --from: -45%;
+      --tilt: -9deg;
+      animation-name: meet;
+      animation-timing-function: cubic-bezier(0.22, 0.7, 0.26, 1);
+      animation-timeline: --heading;
+      animation-range: entry 0% cover 34%;
+    }
+
+    .heading span + span {
+      --from: 85%;
+      --tilt: 13deg;
+      animation-range: cover 3% cover 38%;
+    }
+
+    .bio p, .links:not(:focus-within) {
+      animation-name: settle;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+
+    .footer { view-timeline-name: --footer; }
+
+    .footer::before {
+      animation-name: trace;
+      animation-timeline: --footer;
+      animation-range: entry 0% entry 55%;
+    }
+
+    .footer:not(:focus-within) :is(.contact, nav a) {
+      animation-name: settle;
+      animation-timeline: --footer;
+      animation-range: entry 9% entry 46%;
+    }
+
+    .footer:not(:focus-within) nav a:nth-child(n+4) {
+      animation-range: entry 15% entry 52%;
+    }
+
+    .footer:not(:focus-within) nav a:nth-child(n+7) {
+      animation-range: entry 21% entry 58%;
+    }
+  }
+
+  .tools[open] li {
+    animation: settle 340ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .tools::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      overflow-clip-margin: 8px;
+      block-size: 0;
+      transition: block-size 400ms cubic-bezier(0.2, 0.7, 0.25, 1),
+        content-visibility 400ms allow-discrete;
+    }
+
+    .tools[open]::details-content { block-size: auto; }
+  }
+
+  .links svg, .contact svg, .footer a svg {
+    transition: transform 240ms ease, rotate 240ms ease;
+  }
+
+  .links a[href="/experience"]:hover svg { transform: translateX(0.25rem); }
+  .links a[target]:hover svg { transform: translateY(-0.125rem); }
+  .footer nav a:hover svg { transform: translate(0.125rem, -0.125rem); }
+  .footer a[href="#top"]:hover svg { transform: translateY(-0.25rem); }
+}

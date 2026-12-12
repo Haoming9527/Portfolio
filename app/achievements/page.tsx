@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, Award } from "lucide-react";
-import { PageHeading } from "@/app/components/PageHeading";
-import { client } from "@/app/lib/sanity";
+import { PageHeading } from "@/app/components/layout/PageHeading";
+import { getAchievements, type Achievement } from "@/app/lib/achievements";
 import { pageMeta } from "@/app/lib/seo";
 import styles from "./achievements.module.css";
 
@@ -10,19 +10,6 @@ export const metadata = pageMeta({
   description: "Awards, scholarships, and hackathon results from Shen Haoming’s work.",
   path: "/achievements",
 });
-
-interface Achievement {
-  _id: string;
-  title: string;
-  detail: string;
-  imageUrl: string | null;
-  project: string | null;
-  link: string | null;
-}
-
-const achievementsQuery = `*[_type == "achievement" && defined(title) && defined(detail)] | order(orderRank asc, _id asc) {
-  _id, title, detail, project, link, "imageUrl": image.asset->url
-}`;
 
 function AchievementCard({ achievement }: { achievement: Achievement }) {
   const { title, detail, imageUrl, project, link } = achievement;
@@ -61,7 +48,7 @@ function AchievementCard({ achievement }: { achievement: Achievement }) {
 }
 
 export default async function AchievementsPage() {
-  const achievements = await client.fetch<Achievement[]>(achievementsQuery, {}, { next: { revalidate: 30 } });
+  const achievements = await getAchievements();
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-16 lg:pt-20">

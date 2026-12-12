@@ -1,0 +1,23 @@
+@import "tailwindcss" source(none);
+@import "../app/base.css";
+
+/* Navbar includes the native mobile menu. Overlay panels and games load separately. */
+@source "../pages/*.tsx";
+@source "../app/components/layout/Navbar.tsx";
+@source "../app/components/layout/Monogram.tsx";
+@source "../app/components/layout/ThemeToggle.tsx";
+@source "../app/components/chat/Chat.tsx";
+@source "../app/components/contact/ContactTrigger.tsx";
+@source "../app/components/home/Intro.tsx";
+@source "../app/components/home/HackerName.tsx";
+@source "../app/components/home/Prism.tsx";
+@source "../app/components/home/LocalTime.tsx";
+@source "../app/components/home/About.tsx";
+@source "../app/components/cli/OpenTerminal.tsx";
+@source "../app/components/home/Technology.tsx";
+@source "../app/components/layout/Footer.tsx";
+
+[data-panel][aria-busy="true"] {
+  opacity: .7;
+  cursor: progress;
+}

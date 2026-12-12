@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -13,11 +12,7 @@ export default function NotFound() {
       <p className="text-muted-foreground max-w-lg mb-4">
         Oops! The page you are looking for seems to have wandered off into the digital void.
       </p>
-      <div className="flex gap-4">
-        <Button asChild variant="default">
-          <Link href="/">Back to Home</Link>
-        </Button>
-      </div>
+      <Link href="/" className="ink-button">Back to Home</Link>
     </div>
   );
 }

@@ -1,11 +1,10 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Suspense } from "react";
-import { Form } from "../components/Form";
-import { GuestBookEntriesClient } from "../components/GuestBookEntriesClient";
+import { Form } from "../components/guestbook/Form";
+import { GuestBookEntriesClient } from "../components/guestbook/GuestBookEntriesClient";
+import { PageHeading } from "../components/layout/PageHeading";
 import { AuthProvider } from "../lib/auth";
 import { prisma } from "@/app/lib/db";
 import logger from "@/app/lib/logger";
-import { MessageSquare } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageMeta } from "@/app/lib/seo";
 
@@ -13,8 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = pageMeta({
   title: "Guestbook",
-  description:
-    "Sign Shen Haoming’s guestbook — leave a note, question, or hello on this software developer portfolio.",
+  description: "Leave a note for Shen Haoming or read messages from other visitors.",
   path: "/guestbook",
 });
 
@@ -43,74 +41,46 @@ async function getGuestBookEntries() {
     logger.error("Error fetching guestbook entries from page component", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return [];
+    return null;
   }
 }
 
 export default function GuestbookPage() {
   return (
     <AuthProvider>
-      <section className="max-w-4xl w-full px-4 md:px-8 mx-auto py-8">
-        <div className="text-center mb-8 relative">
-          <h1 className="font-display text-4xl lg:text-5xl mb-4 text-slate-950 dark:text-white animate-in fade-in slide-in-from-top-4 duration-1000">
-            Guestbook
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto animate-in fade-in slide-in-from-top-4 duration-700 delay-200">
-            Leave a note, question, or hello. I read these as part of the site,
-            not as a detached contact form.
-          </p>
-        </div>
-
-        <div className="space-y-8">
-          <div>
-            <Suspense fallback={<GuestBookFormLoading />}>
-              <Form />
+      <div className="mx-auto max-w-7xl px-6 pt-16 lg:pt-20">
+        <PageHeading
+          title="Guestbook"
+          description="Say hello, ask a question or tell me what you’re building."
+        />
+        <div className="grid items-start gap-12 lg:grid-cols-[2fr_3fr] lg:gap-16 xl:gap-24">
+          <section className="min-w-0 rounded-xl border bg-card p-5 sm:p-7" aria-labelledby="guestbook-note">
+            <h2 id="guestbook-note" className="mb-3 text-2xl tracking-tight sm:text-3xl">
+              Leave a note
+            </h2>
+            <Form />
+          </section>
+          <section className="min-w-0" aria-labelledby="guestbook-messages">
+            <h2 id="guestbook-messages" className="border-b pb-4 text-2xl tracking-tight sm:text-3xl">
+              Recent messages
+            </h2>
+            <Suspense fallback={<LoadingMessages />}>
+              <GuestBookEntriesWrapper />
             </Suspense>
-          </div>
-
-          <div className="mt-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="h-5 w-5" />
-                  Recent Messages
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Suspense fallback={<LoadingMessages />}>
-                  <GuestBookEntriesWrapper />
-                </Suspense>
-              </CardContent>
-            </Card>
-          </div>
+          </section>
         </div>
-      </section>
+      </div>
     </AuthProvider>
-  );
-}
-
-function GuestBookFormLoading() {
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <div className="flex gap-4">
-          <Skeleton className="flex-1 h-10" />
-          <Skeleton className="w-32 h-10" />
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
 function LoadingMessages() {
   return (
-    <div className="space-y-4">
+    <div role="status">
+      <span className="sr-only">Loading messages…</span>
       {Array.from({ length: 3 }).map((_, i) => (
-        <div
-          key={i}
-          className="flex items-start space-x-4 p-4 border rounded-lg"
-        >
-          <Skeleton className="w-12 h-12 rounded-full flex-shrink-0" />
+        <div key={i} className="flex items-start gap-4 border-b py-6">
+          <Skeleton className="size-11 shrink-0 rounded-full" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-4 w-full" />

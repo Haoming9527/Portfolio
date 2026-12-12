@@ -1,7 +1,8 @@
 import { Certificate } from "../lib/interface";
 import { Suspense } from "react";
 import { client } from "../lib/sanity";
-import CertificatesClient from "../components/CertificatesClient";
+import CertificatesClient from "../components/portfolio/CertificatesClient";
+import { PageHeading } from "@/app/components/layout/PageHeading";
 import { pageMeta } from "@/app/lib/seo";
 
 export const metadata = pageMeta({
@@ -31,20 +32,16 @@ export default async function CertificatesPage() {
   const data: Certificate[] = await getData();
 
   return (
-    <div className="container mx-auto px-6 py-16">
-      <div className="text-center mb-16 relative">
-        <h1 className="font-display text-5xl lg:text-6xl mb-6 text-slate-950 dark:text-white animate-in fade-in slide-in-from-top-4 duration-1000">
-          Certificates
-        </h1>
-        <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed animate-in fade-in slide-in-from-top-4 duration-700 delay-200">
-          Credentials from the tools, platforms, and systems I have taken seriously enough to study.
-        </p>
-      </div>
+    <div className="mx-auto max-w-7xl px-6 pt-16 lg:pt-20">
+      <PageHeading
+        title="Certificates"
+        description="A record of my coursework, technical certifications and hackathons."
+      />
 
       <Suspense
         fallback={
-          <div className="text-center py-20 text-gray-500">
-            Loading certificates...
+          <div role="status" className="py-16 text-muted-foreground">
+            Loading certificates…
           </div>
         }
       >

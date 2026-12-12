@@ -1,344 +1,322 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  ArrowLeft, ChevronRight, Loader2, Maximize2, Minimize2, Minus, Terminal, X,
+} from "lucide-react";
 import { useCli } from "./CliContext";
-import { useCliLogic } from "./useCliLogic";
-import { X, Minus, Maximize2, Minimize2, Terminal, Loader2 } from "lucide-react";
+import { useCliLogic, AVAILABLE_GAMES } from "./useCliLogic";
 import { MatrixRain } from "./MatrixRain";
-import { SnakeGame } from "./games/SnakeGame";
-import { TetrisGame } from "./games/TetrisGame";
-import { AsteroidsGame } from "./games/AsteroidsGame";
-import { GomokuGame } from "./games/GomokuGame";
 
-// Game specific minimum sizes
-const MIN_GAME_SIZES: Record<string, { w: number, h: number }> = {
-  snake: { w: 450, h: 450 },
-  tetris: { w: 400, h: 600 },
-  asteroids: { w: 600, h: 650 },
-  gomoku: { w: 550, h: 600 },
+function LoadingGame() {
+  return <div role="status" className="grid h-full place-items-center text-sm">Loading game…</div>;
+}
+
+const RelayGame = lazy(() => import("./games/relay/RelayGame").then(mod => ({ default: mod.RelayGame })));
+const SnakeGame = lazy(() => import("./games/snake/SnakeGame").then(mod => ({ default: mod.SnakeGame })));
+const TetrisGame = lazy(() => import("./games/tetris/TetrisGame").then(mod => ({ default: mod.TetrisGame })));
+const AsteroidsGame = lazy(() => import("./games/asteroids/AsteroidsGame").then(mod => ({ default: mod.AsteroidsGame })));
+const GomokuGame = lazy(() => import("./games/gomoku/GomokuGame").then(mod => ({ default: mod.GomokuGame })));
+
+const gameSizes: Record<string, [number, number]> = {
+  relay: [360, 470],
+  snake: [360, 470],
+  tetris: [400, 620],
+  asteroids: [340, 460],
+  gomoku: [550, 620],
 };
+
+const iconButton = "grid size-9 place-items-center cursor-pointer rounded-md text-[#c6ccd3] hover:bg-white/10 hover:text-white";
+
+function viewportSize() {
+  return {
+    width: window.visualViewport?.width ?? window.innerWidth,
+    height: window.visualViewport?.height ?? window.innerHeight,
+    top: window.visualViewport?.offsetTop ?? 0,
+    left: window.visualViewport?.offsetLeft ?? 0,
+  };
+}
+
+type Rect = { width: number; height: number; x: number; y: number };
+type Drag = Rect & { edge: string; screenX: number; screenY: number };
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value));
+}
 
 export function CliTerminal() {
   const { isOpen, closeCli, isMinimized, setIsMinimized } = useCli();
-  const { input, setInput, history, currentPath, handleKeyDown, isLoading, promptLabel, isMatrix, activeGame, setActiveGame } = useCliLogic();
-  
-  const [isMaximized, setIsMaximized] = useState(false);
-
-  
-  // Window State
-  const [pos, setPos] = useState({ x: 0, y: 0 }); 
-  const [size, setSize] = useState({ w: 700, h: 500 });
-  
-  // Interaction Refs (Optimization: Store static start values)
-  const startState = useRef({ x: 0, y: 0, w: 0, h: 0, mx: 0, my: 0 });
-  
-  // Action State
-  const [isDragging, setIsDragging] = useState(false);
-  const [resizeDir, setResizeDir] = useState<string | null>(null);
-  
+  const {
+    input, setInput, history, welcome, currentPath, handleKeyDown, handleCommand, awaitingAnswer,
+    isLoading, promptLabel, isMatrix, activeGame, setActiveGame,
+  } = useCliLogic();
+  const [maximized, setMaximized] = useState(false);
+  const [viewport, setViewport] = useState(viewportSize);
+  const [rect, setRect] = useState<Rect | null>(null);
+  const drag = useRef<Drag | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const exitGame = useCallback(() => setActiveGame(null), [setActiveGame]);
 
-  // Center on Init
   useEffect(() => {
-    if (isOpen && typeof window !== 'undefined') {
-        const screenW = window.innerWidth;
-        const screenH = window.innerHeight;
-        
-        let targetW = 700;
-        let targetH = 500;
-
-        // Mobile responsive sizing
-        if (screenW < 768) {
-             targetW = Math.min(screenW - 32, 700);
-             targetH = Math.min(screenH * 0.55, 500); 
-        }
-
-        setSize({ w: targetW, h: targetH });
-        setPos({
-            x: Math.max(0, screenW / 2 - targetW / 2),
-            y: Math.max(0, screenH / 2 - targetH / 2)
-        });
-        setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [isOpen]);
-
-  // Auto Scroll
-  useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [history, isOpen]);
-
-  // Reset minimized state when closed
-  useEffect(() => {
-    if (!isOpen) setIsMinimized(false);
-  }, [isOpen, setIsMinimized]);
-
-  // Auto-expand window for games
-  useEffect(() => {
-    if (activeGame && MIN_GAME_SIZES[activeGame]) {
-        const min = MIN_GAME_SIZES[activeGame];
-        setSize(prev => ({
-            w: Math.max(prev.w, min.w),
-            h: Math.max(prev.h, min.h)
-        }));
-    }
-  }, [activeGame]);
-
-  // Global Mouse Move/Up Handler (Optimized with RAF & Refs)
-  useEffect(() => {
-    if (!isDragging && !resizeDir) return;
-
-    let rafId: number;
-
-    const handleMouseMove = (e: MouseEvent) => {
-        // Prevent stacking updates
-        cancelAnimationFrame(rafId);
-        
-        rafId = requestAnimationFrame(() => {
-            const { x: sx, y: sy, w: sw, h: sh, mx: smx, my: smy } = startState.current;
-            const dx = e.clientX - smx;
-            const dy = e.clientY - smy;
-
-            if (isDragging) {
-                const newY = sy + dy;
-                const maxY = window.innerHeight - 40; // Ensure header stays visible
-                setPos({ 
-                    x: sx + dx, 
-                    y: Math.max(0, Math.min(newY, maxY))
-                });
-                return;
-            }
-
-            if (resizeDir) {
-                // Determine limits: base terminal limits vs active game limits
-                let minW = window.innerWidth < 640 ? 280 : 400; 
-                let minH = 250;
-                
-                if (activeGame && MIN_GAME_SIZES[activeGame]) {
-                    minW = Math.max(minW, MIN_GAME_SIZES[activeGame].w);
-                    minH = Math.max(minH, MIN_GAME_SIZES[activeGame].h);
-                }
-
-                let newX = sx;
-                let newY = sy;
-                let newW = sw;
-                let newH = sh;
-
-                // Horizontal
-                if (resizeDir.includes('e')) newW = Math.max(minW, sw + dx);
-                if (resizeDir.includes('w')) {
-                    newW = Math.max(minW, sw - dx);
-                    newX = sx + (sw - newW); 
-                }
-
-                // Vertical
-                if (resizeDir.includes('s')) newH = Math.max(minH, sh + dy);
-                if (resizeDir.includes('n')) {
-                    newH = Math.max(minH, sh - dy);
-                    newY = sy + (sh - newH);
-                }
-
-                setPos({ x: newX, y: newY });
-                setSize({ w: newW, h: newH });
-            }
-        });
-    };
-
-    const handleMouseUp = () => {
-        cancelAnimationFrame(rafId);
-        setIsDragging(false);
-        setResizeDir(null);
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
+    const refresh = () => setViewport(viewportSize());
+    window.addEventListener("resize", refresh);
+    window.visualViewport?.addEventListener("resize", refresh);
+    window.visualViewport?.addEventListener("scroll", refresh);
     return () => {
-        cancelAnimationFrame(rafId);
-        window.removeEventListener("mousemove", handleMouseMove);
-        window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("resize", refresh);
+      window.visualViewport?.removeEventListener("resize", refresh);
+      window.visualViewport?.removeEventListener("scroll", refresh);
     };
-  }, [isDragging, resizeDir, activeGame]);
+  }, []);
 
-  const startDrag = (e: React.MouseEvent) => {
-      if (isMaximized) return;
-      if ((e.target as HTMLElement).closest('.traffic-light')) return;
-      
-      setIsDragging(true);
-      startState.current = {
-          x: pos.x, y: pos.y, w: size.w, h: size.h,
-          mx: e.clientX, my: e.clientY
-      };
-  };
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!element || !isOpen || isMinimized) return;
+    element.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      element.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [isOpen, isMinimized]);
 
-  const startResize = (dir: string) => (e: React.MouseEvent) => {
-      e.stopPropagation();
-      e.preventDefault();
-      setResizeDir(dir);
-      startState.current = {
-          x: pos.x, y: pos.y, w: size.w, h: size.h,
-          mx: e.clientX, my: e.clientY
-      };
-  };
+  useEffect(() => {
+    if (isMinimized || activeGame || isLoading) return;
+    inputRef.current?.focus({ preventScroll: true });
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [activeGame, history, isMinimized, isLoading]);
+
+  const margin = maximized ? 0 : 10;
+  const maxW = Math.max(0, viewport.width - margin * 2);
+  const maxH = Math.max(0, viewport.height - margin * 2);
+  const [gameW, gameH] = gameSizes[activeGame ?? ""] ?? [400, 280];
+  const minW = Math.min(gameW, maxW);
+  const minH = Math.min(gameH, maxH);
+  const width = maximized ? maxW : clamp(rect?.width ?? 740, minW, maxW);
+  const preferredHeight = activeGame && (width < 602 || activeGame === "asteroids") ? 660 : 500;
+  const height = maximized ? maxH : clamp(rect?.height ?? preferredHeight, minH, maxH);
+  const showGuide = welcome && height >= 470 && width >= 340;
+  const x = clamp(rect?.x ?? (viewport.width - width) / 2, margin, viewport.width - width - margin);
+  const y = clamp(rect?.y ?? (viewport.height - height) / 2, margin, viewport.height - height - margin);
+
+  function startDrag(event: PointerEvent, edge: string) {
+    if (maximized || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { x, y, width, height, edge, screenX: event.clientX, screenY: event.clientY };
+  }
+
+  function move(event: PointerEvent) {
+    const start = drag.current;
+    if (!start) return;
+    const dx = event.clientX - start.screenX;
+    const dy = event.clientY - start.screenY;
+    const { edge } = start;
+    if (!edge) {
+      setRect({
+        width, height,
+        x: clamp(start.x + dx, margin, viewport.width - width - margin),
+        y: clamp(start.y + dy, margin, viewport.height - height - margin),
+      });
+      return;
+    }
+    const right = start.x + start.width;
+    const bottom = start.y + start.height;
+    const x1 = edge.includes("w") ? clamp(start.x + dx, margin, right - minW) : start.x;
+    const y1 = edge.includes("n") ? clamp(start.y + dy, margin, bottom - minH) : start.y;
+    const x2 = edge.includes("e") ? clamp(right + dx, x1 + minW, viewport.width - margin) : right;
+    const y2 = edge.includes("s") ? clamp(bottom + dy, y1 + minH, viewport.height - margin) : bottom;
+    setRect({ x: x1, y: y1, width: x2 - x1, height: y2 - y1 });
+  }
 
   if (!isOpen) return null;
 
   return (
     <>
-
-        <div 
-            className={`fixed inset-0 z-[100] overflow-hidden transition-all duration-500 ease-in-out origin-bottom-left
-                ${isMaximized ? "bg-black" : "bg-transparent"}
-                ${isMinimized ? "opacity-0 scale-0 pointer-events-none translate-y-[100vh]" : "opacity-100 scale-100 translate-y-0"}
-            `}
+      <dialog
+        ref={dialog}
+        aria-label="Haoming’s terminal"
+        className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden bg-transparent text-[#f5f9ff] backdrop:bg-[#0c1019]/50 backdrop:backdrop-blur-[4px]"
+        onClick={event => {
+          if (event.target === event.currentTarget && !activeGame) closeCli();
+        }}
+        onKeyDown={event => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (activeGame) exitGame();
+          else closeCli();
+        }}
+        onCancel={event => {
+          event.preventDefault();
+          if (activeGame) exitGame();
+          else closeCli();
+        }}
+      >
+        <div
+          style={{ left: x + viewport.left, top: y + viewport.top, width, height }}
+          className={`absolute flex flex-col overflow-hidden border border-white/15 bg-[#17191c] shadow-2xl [color-scheme:dark] ${maximized ? "" : "rounded-2xl"}`}
+          onPointerMove={move}
+          onLostPointerCapture={() => { drag.current = null; }}
         >
-           {!isMaximized && !isMinimized && <div className="fixed inset-0 bg-black/40 backdrop-blur-[1px] -z-10" />}
-    
-   <div 
-            style={isMaximized 
-                ? { transform: "none", width: "100%", height: "100%" } 
-                : { transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`, width: size.w, height: size.h }
-            }
-            className={`bg-black/95 shadow-2xl border border-green-500/30 flex flex-col font-mono animate-in fade-in zoom-in-95 pointer-events-auto absolute top-0 left-0
-              ${isMaximized ? "rounded-none" : "rounded-tl-lg rounded-tr-lg rounded-bl-lg"}
-              ${isDragging || resizeDir ? "transition-none !duration-0 select-none will-change-transform" : "duration-200"}
-            `}
-            onClick={() => inputRef.current?.focus()}
+          {!maximized && ["n", "e", "s", "w", "ne", "nw", "se", "sw"].map(edge => (
+            <div
+              key={edge}
+              className="absolute z-50 touch-none"
+              style={{
+                cursor: `${edge}-resize`,
+                top: edge.includes("s") ? undefined : 0,
+                bottom: edge.includes("s") ? 0 : undefined,
+                left: edge.includes("e") ? undefined : 0,
+                right: edge.includes("e") ? 0 : undefined,
+                width: edge.length > 1 ? 12 : "ns".includes(edge) ? "100%" : 4,
+                height: edge.length > 1 ? 12 : "ew".includes(edge) ? "100%" : 4,
+              }}
+              onPointerDown={event => startDrag(event, edge)}
+            />
+          ))}
+          <div
+            className="flex h-13 shrink-0 touch-none items-center justify-between gap-2 border-b border-white/10 bg-[#222529] px-2 select-none"
+            onPointerDown={event => startDrag(event, "")}
+            onDoubleClick={event => {
+              if (!(event.target as HTMLElement).closest("button")) setMaximized(!maximized);
+            }}
           >
-
-            {!isMaximized && (
-                <>
-                    <div className="absolute top-0 left-0 w-full h-1 cursor-n-resize z-50" onMouseDown={startResize('n')} />
-                    <div className="absolute bottom-0 left-0 w-full h-1 cursor-s-resize z-50" onMouseDown={startResize('s')} />
-                    <div className="absolute top-0 left-0 w-1 h-full cursor-w-resize z-50" onMouseDown={startResize('w')} />
-                    <div className="absolute top-0 right-0 w-1 h-full cursor-e-resize z-50" onMouseDown={startResize('e')} />
-                    <div className="absolute top-0 left-0 w-4 h-4 cursor-nw-resize z-50" onMouseDown={startResize('nw')} />
-                    <div className="absolute top-0 right-0 w-4 h-4 cursor-ne-resize z-50" onMouseDown={startResize('ne')} />
-                    <div className="absolute bottom-0 left-0 w-4 h-4 cursor-sw-resize z-50" onMouseDown={startResize('sw')} />
-                    <div className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize z-50" onMouseDown={startResize('se')} />
-                </>
+            {activeGame ? (
+              <button
+                type="button"
+                className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-[#c6ccd3] hover:bg-white/10 hover:text-white"
+                onClick={exitGame}
+                title="Return to terminal (Esc)"
+              >
+                <ArrowLeft size={16} /> Terminal
+              </button>
+            ) : (
+              <div className="flex min-w-0 items-center gap-2 pl-2">
+                <Terminal size={17} className="shrink-0 text-[#a9b3ff]" />
+                <span className="truncate font-mono text-sm text-[#c6ccd3]">{currentPath}</span>
+              </div>
             )}
-    
-
-            <div 
-                className={`bg-gray-900/80 border-b border-gray-800 px-4 py-2 flex items-center justify-between select-none ${!isMaximized ? "cursor-default rounded-t-lg" : ""}`}
-                onMouseDown={startDrag}
-                onDoubleClick={() => setIsMaximized(!isMaximized)}
-            >
-                 <div className="flex items-center gap-2 traffic-light">
-                     {/* Red: Close */}
-                     <div 
-                        className="w-3 h-3 rounded-full bg-[#FF5F57] hover:bg-[#FF5F57] cursor-pointer transition-all group flex items-center justify-center border border-black/10" 
-                        onClick={closeCli}
-                        title="Close"
-                     >
-                        <X className="w-2 h-2 text-[#4d0000] opacity-0 group-hover:opacity-100" strokeWidth={3} />
-                     </div>
-                     
-                     {/* Yellow: Minimize */}
-                     <div 
-                        className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:bg-[#FEBC2E] cursor-pointer transition-all group flex items-center justify-center border border-black/10" 
-                        onClick={(e) => { e.stopPropagation(); setIsMinimized(true); }}
-                        title="Minimize"
-                     >
-                        <Minus className="w-2 h-2 text-[#995700] opacity-0 group-hover:opacity-100" strokeWidth={3} />
-                     </div>
-                     
-                     {/* Green: Maximize/Restore */}
-                     <div 
-                        className="w-3 h-3 rounded-full bg-[#28C840] hover:bg-[#28C840] cursor-pointer transition-all group flex items-center justify-center border border-black/10" 
-                        onClick={() => setIsMaximized(!isMaximized)}
-                        title={isMaximized ? "Restore" : "Maximize"}
-                     >
-                        {isMaximized ? (
-                            <Minimize2 className="w-1.5 h-1.5 text-[#006500] opacity-0 group-hover:opacity-100" strokeWidth={3} />
-                        ) : (
-                            <Maximize2 className="w-1.5 h-1.5 text-[#006500] opacity-0 group-hover:opacity-100" strokeWidth={3} />
-                        )}
-                     </div>
-                 </div>
-                 <div className="text-gray-400 text-xs font-semibold">user@portfolio:{currentPath}</div>
-                 <div className="w-16" />
-            </div>
-    
-
-            {isMatrix && (
-                <div className="absolute inset-0 top-[32px] z-10 rounded-bl-lg overflow-hidden pointer-events-none">
-                    <MatrixRain />
-                </div>
-            )}
-
-
-            {activeGame === 'snake' && (
-                 <div className="absolute inset-0 top-[32px] z-10 rounded-bl-lg overflow-hidden">
-                    <SnakeGame onExit={() => setActiveGame(null)} />
-                </div>
-            )}
-            {activeGame === 'tetris' && (
-                 <div className="absolute inset-0 top-[32px] z-10 rounded-bl-lg overflow-hidden">
-                    <TetrisGame onExit={() => setActiveGame(null)} />
-                </div>
-            )}
-            {activeGame === 'asteroids' && (
-                 <div className="absolute inset-0 top-[32px] z-10 rounded-bl-lg overflow-hidden">
-                    <AsteroidsGame onExit={() => setActiveGame(null)} />
-                </div>
-            )}
-            {activeGame === 'gomoku' && (
-                 <div className="absolute inset-0 top-[32px] z-10 rounded-bl-lg overflow-hidden">
-                    <GomokuGame 
-                        onExit={() => setActiveGame(null)} 
-                    />
-                </div>
-            )}
-
-
-            <div className="flex-1 p-4 overflow-y-auto scrollbar-thin scrollbar-thumb-green-900 scrollbar-track-transparent space-y-1" ref={scrollRef}>
-                 {history.map((line, i) => (
-                     <div key={i} className="text-sm md:text-base text-green-400 whitespace-pre-wrap leading-tight">{line}</div>
-                 ))}
-                 
-                 {isLoading ? (
-                     <div className="flex items-center mt-2 text-green-500">
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        <span className="animate-pulse">Loading data...</span>
-                     </div>
-                 ) : (
-                     <div className="flex items-center mt-2 group">
-                         <span className="mr-2 text-green-500 font-bold select-none whitespace-nowrap">{promptLabel}</span>
-                         <input 
-                            ref={inputRef}
-                            type="text" 
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            disabled={!!activeGame}
-                            className="flex-1 bg-transparent border-none outline-none text-green-400 placeholder-green-800 font-inherit caret-green-500 disabled:opacity-50"
-                            autoComplete="off"
-                            spellCheck="false"
-                            autoFocus
-                         />
-                     </div>
-                 )}
+            {activeGame && <span className="truncate text-sm font-semibold capitalize">{activeGame}</span>}
+            <div className="flex items-center">
+              {(!activeGame || activeGame === "relay") && (
+                <button type="button" title="Minimize terminal" aria-label="Minimize terminal" className={iconButton} onClick={() => setIsMinimized(true)}>
+                  <Minus size={16} />
+                </button>
+              )}
+              <button
+                type="button" className={iconButton} onClick={() => setMaximized(!maximized)}
+                title={maximized ? "Restore window" : "Maximize terminal"}
+                aria-label={maximized ? "Restore window" : "Maximize terminal"}
+              >
+                {maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
+              <button type="button" title="Close terminal" aria-label="Close terminal" className={iconButton} onClick={closeCli}>
+                <X size={18} />
+              </button>
             </div>
           </div>
+          <div className="relative min-h-0 flex-1">
+            {activeGame === "games" && (
+              <section className="h-full overflow-y-auto bg-[#14181e] p-5 text-white sm:px-8" aria-label="Games">
+                <h2 className="mb-5 text-2xl font-semibold tracking-tight">Choose a game</h2>
+                {Object.entries(AVAILABLE_GAMES).map(([name, game]) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className="group flex min-h-16 w-full items-center justify-between gap-3 border-t border-white/15 py-3 text-left hover:text-[#81f6dc] focus-visible:text-[#81f6dc]"
+                    onClick={() => void handleCommand(`game ${name}`)}
+                  >
+                    <span className="flex flex-col sm:flex-row sm:items-center sm:gap-6">
+                      <span className="w-28 text-lg font-semibold capitalize">{name}</span>
+                      <span className="text-sm text-[#b6c5d8]">{game.description}</span>
+                    </span>
+                    <ChevronRight aria-hidden className="size-5 shrink-0 text-[#81f6dc] transition-transform group-hover:translate-x-1" />
+                  </button>
+                ))}
+              </section>
+            )}
+            <Suspense fallback={<LoadingGame />}>
+              {activeGame === "relay" && <RelayGame />}
+              {activeGame === "snake" && <SnakeGame onExit={exitGame} />}
+              {activeGame === "tetris" && <TetrisGame onExit={exitGame} />}
+              {activeGame === "asteroids" && <AsteroidsGame onExit={exitGame} />}
+              {activeGame === "gomoku" && <GomokuGame onExit={exitGame} />}
+            </Suspense>
+            {!activeGame && (
+              <div className="flex h-full flex-col font-mono text-sm">
+                {isMatrix && !isMinimized && (
+                  <div className="pointer-events-none absolute inset-0 opacity-55">
+                    <MatrixRain />
+                  </div>
+                )}
+                <div
+                  className="relative flex-1 overflow-y-auto overscroll-contain p-5 leading-6 break-words text-[#d0d7df] sm:px-7 sm:py-6"
+                  ref={scrollRef}
+                  onClick={event => {
+                    if (!(event.target as HTMLElement).closest("button") && !window.getSelection()?.toString()) inputRef.current?.focus();
+                  }}
+                >
+                  <div role="log" className="space-y-1 whitespace-pre-wrap">
+                    {history.map((line, i) => (
+                      <div key={i} className={line.includes(" $ ") ? "mt-4 text-[#b3baff]" : ""}>{line}</div>
+                    ))}
+                  </div>
+                  {isLoading && (
+                    <div role="status" className="mt-3 flex items-center gap-2">
+                      <Loader2 className="size-4 motion-safe:animate-spin" /> Loading…
+                    </div>
+                  )}
+                </div>
+                {!isLoading && !awaitingAnswer && (
+                  <div className="relative px-4 pb-4 sm:px-7">
+                    <button
+                      type="button"
+                      aria-label="help"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/20 px-3 text-sm text-[#ecf0fa] hover:bg-white/10"
+                      onClick={() => { setInput(""); void handleCommand("help"); }}
+                    >
+                      <ChevronRight aria-hidden size={14} /> help
+                      {showGuide && <span className="ml-2 font-sans text-[#c0c9da]">Show all commands</span>}
+                    </button>
+                  </div>
+                )}
+                <div className="relative flex shrink-0 items-center gap-3 border-t border-white/10 bg-[#1d2024] px-5 py-4 text-base sm:px-7">
+                  <span className="shrink-0 font-semibold whitespace-nowrap text-[#b3baff] select-none">{promptLabel}</span>
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    aria-label="Terminal command"
+                    autoCapitalize="none"
+                    placeholder={awaitingAnswer ? "y / n" : "Type a command"}
+                    value={input}
+                    onChange={event => setInput(event.target.value)}
+                    onKeyDown={handleKeyDown}
+                    disabled={isLoading}
+                    className="min-w-0 flex-1 border-none bg-transparent text-[#f5f9ff] caret-[#98a2ff] outline-none placeholder:text-[#96a1ac]"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-
-
-        <div 
-            className={`fixed bottom-4 left-8 z-[120] transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] transform
-                ${isMinimized ? "scale-100 opacity-100 translate-y-0" : "scale-0 opacity-0 translate-y-20"}
-            `}
-            onClick={() => setIsMinimized(false)}
+      </dialog>
+      {isMinimized && (
+        <button
+          type="button"
+          onClick={() => setIsMinimized(false)}
+          className="fixed bottom-4 left-4 z-[120] flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-white/20 bg-[#17191c] px-4 text-sm text-[#f5f9ff] shadow-xl hover:bg-[#2b2e32]"
+          aria-label="Restore terminal"
         >
-            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-black/90 border border-green-500/50 rounded-full shadow-2xl flex items-center justify-center cursor-pointer hover:bg-green-900/20 group relative overflow-hidden">
-                <div className="absolute inset-0 bg-green-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                <Terminal className="w-6 h-6 sm:w-7 sm:h-7 text-green-500" />
-                
-
-            </div>
-            
-
-        </div>
+          <Terminal size={18} className="text-[#a9b3ff]" />
+          {activeGame === "relay" ? "Relay" : "Terminal"}
+        </button>
+      )}
     </>
   );
 }

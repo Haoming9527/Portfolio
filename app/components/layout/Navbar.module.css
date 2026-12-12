@@ -1,0 +1,213 @@
+.header {
+  position: relative;
+  z-index: 30;
+  width: var(--shell-width);
+  margin-inline: auto;
+  color: var(--foreground);
+}
+
+.header[data-overlay] {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.nav, .links, .actions, .links a, .nav summary, .fallback a {
+  display: flex;
+  align-items: center;
+}
+
+.nav {
+  justify-content: space-between;
+  min-height: clamp(5.6rem, 7.4vw, 7.75rem);
+}
+
+.mark {
+  display: block;
+  width: 2.65rem;
+  height: 2.65rem;
+}
+
+.mark svg { overflow: visible; }
+
+.links {
+  gap: clamp(1.6rem, 2.7vw, 3.35rem);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.99rem;
+  letter-spacing: -0.015em;
+  font-weight: 465;
+}
+
+.links a, .nav summary, .fallback a { min-height: 2.8rem; }
+.links > a, .nav summary, .more, .fallback { position: relative; }
+
+.links > a::after, .more summary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.24rem;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: right;
+  background: currentColor;
+  transition: transform 270ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.links > a:is([aria-current], :hover, :focus-visible)::after,
+.more summary:is(.current, :hover, :focus-visible)::after,
+.more[open] summary::after {
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+.nav summary { gap: 0.35rem; cursor: pointer; list-style: none; }
+.nav summary::-webkit-details-marker { display: none; }
+.nav summary svg { transition: transform 240ms ease; }
+.nav details[open] summary svg { transform: rotate(180deg); }
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: -1.25rem;
+  padding: 0.45rem;
+  min-width: 11rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 1.1rem;
+  box-shadow: 0 14px 45px #02031130;
+  transform-origin: 2.5rem top;
+}
+
+.dropdown a {
+  border-radius: 0.7rem;
+  padding-inline: 0.8rem;
+  transition: background-color 160ms;
+}
+
+.dropdown a:hover, .dropdown a[aria-current] { background-color: var(--muted); }
+
+.nav:has(.fallback) :is(.actions, .links) { display: none; }
+.fallback .dropdown {
+  left: auto;
+  right: 0;
+  max-height: calc(100dvh - 7.5rem);
+  overflow-y: auto;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  transition: background-color 180ms;
+}
+.icon:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+.actions :global(.ink-button) {
+  margin-left: 0.8rem;
+  font-size: 0.925rem;
+}
+
+.mobile { display: none; }
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(82%, 24rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+
+.drawer::backdrop { background: rgb(0 0 0 / 50%); }
+
+.sheet {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] { animation: open-drawer 310ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .stem, .fold { transition: transform 360ms cubic-bezier(0.2, 0.85, 0.3, 1.4); }
+  .stem { animation: cut-in 480ms cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+  .fold { animation: trace-fold 460ms 155ms cubic-bezier(0.3, 0, 0.24, 1) backwards; }
+  .mark:is(:hover, :focus-visible) .stem { transform: translate(-3%, 1.7%); }
+  .mark:is(:hover, :focus-visible) .fold { transform: translate(6%, -3.4%); }
+
+  .links > a, .more summary, .actions {
+    animation: settle 480ms 80ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .links > a:nth-child(2) { animation-delay: 120ms; }
+  .links > a:nth-child(3) { animation-delay: 160ms; }
+  .more summary { animation-delay: 200ms; }
+  .actions { animation-delay: 240ms; }
+  .nav details[open] .dropdown {
+    animation: unfold 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .mobileLinks a { animation: enter-menu 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .links > a:focus-visible, .more summary:focus-visible, .mobileLinks a:focus-visible,
+  .actions:focus-within { animation-delay: -500ms; }
+  .actions button svg { transition: transform 210ms ease; }
+  .actions button:is(:hover, :focus-visible) svg { transform: translateY(-2px); }
+}
+
+/* Sweep across the H at the angle of its two crossbars, then follow the folded corner. */
+@keyframes cut-in {
+  from { clip-path: polygon(0 -5%, 0 -5%, -62% 105%, 0 105%); }
+  to { clip-path: polygon(0 -5%, 165% -5%, 103% 105%, 0 105%); }
+}
+
+@keyframes trace-fold {
+  from { clip-path: inset(0 100% 65% 0); }
+  45% { clip-path: inset(0 0 65% 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(-0.55rem); }
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-0.4rem) scale(0.96); }
+}
+
+@keyframes enter-menu {
+  from { opacity: 0; transform: translateX(1rem); }
+}
+
+@keyframes open-drawer {
+  from { transform: translateX(100%); }
+}
+
+@media (min-width: 59.01rem) and (max-width: 80rem) {
+  .header:not([data-overlay]) .links {
+    position: static;
+    transform: none;
+    gap: 1.5rem;
+  }
+}
+@media (max-width: 59rem) {
+  .links { display: none; }
+  .mobile { display: grid; margin: 0 -0.6rem 0 0.75rem; }
+  .actions :global(.ink-button) { display: none; }
+}
+
+@media (max-width: 40rem) {
+  .nav { min-height: 5.25rem; }
+  .mark { width: 2.2rem; height: 2.2rem; }
+  .mobile { margin-left: 0; }
+}

@@ -9,7 +9,8 @@ export async function getProjects() {
     _id,
     link,
     description,
-    tags
+    tags,
+    "imageUrl": image.asset->url
   }`;
 
   try {

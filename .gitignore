@@ -19,6 +19,7 @@
 
 # production
 /build
+/public/home-assets/
 
 # misc
 .DS_Store

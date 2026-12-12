@@ -1,12 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { lazy, Suspense } from "react";
 import { useCli } from "./CliContext";
 
-const CliTerminal = dynamic(
-  () => import("./CliTerminal").then((mod) => mod.CliTerminal),
-  { ssr: false }
-);
+const CliTerminal = lazy(() => import("./CliTerminal").then(mod => ({ default: mod.CliTerminal })));
 
 export function LazyCli() {
   const { isOpen, isMinimized } = useCli();
@@ -15,5 +12,5 @@ export function LazyCli() {
     return null;
   }
 
-  return <CliTerminal />;
+  return <Suspense fallback={null}><CliTerminal /></Suspense>;
 }

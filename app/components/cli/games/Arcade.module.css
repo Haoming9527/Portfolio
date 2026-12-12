@@ -1,0 +1,177 @@
+.game {
+  --lit: #8fe6ff;
+  --muted: #b7c0cf;
+  --line: #414b59;
+  height: 100%;
+  container-type: size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #14181f;
+  color: #f4f7ff;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.panel {
+  --board-width: min(53cqw, 89cqh, 620px);
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(220px, 258px) var(--board-width);
+  grid-template-areas:
+    "stats stage"
+    "guide stage"
+    "actions stage"
+    "controls stage";
+  gap: clamp(12px, 4cqh, 25px) 4cqw;
+  justify-content: center;
+  align-content: center;
+  padding: 16px;
+}
+
+.blocks {
+  --board-width: min(43cqw, 46cqh, 360px);
+}
+
+.stats {
+  grid-area: stats;
+  align-self: end;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stats strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  color: #f4f7ff;
+  line-height: 1.25;
+}
+
+.stats > span:first-child strong { color: var(--lit); }
+.preview { margin-top: 4px; width: 56px; height: 28px; }
+.guide { grid-area: guide; align-self: center; color: var(--muted); }
+.guide p + p { margin-top: 10px; }
+.guide strong { color: #f4f7ff; font-weight: 550; }
+
+.stage {
+  position: relative;
+  grid-area: stage;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: center;
+  justify-self: center;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: #080c13;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.blocks .stage { aspect-ratio: 1 / 2; }
+.stage > svg { display: block; width: 100%; height: 100%; }
+.stage:focus { outline: none; }
+.stage:focus-visible { border-color: var(--lit); }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  background: #080c13c9;
+  pointer-events: none;
+}
+
+.overlay strong {
+  font-size: clamp(20px, 4cqw, 28px);
+  letter-spacing: -0.04em;
+  font-weight: 550;
+}
+
+.overlay span { color: var(--lit); }
+.actions, .controls { display: flex; gap: 6px; }
+.actions { grid-area: actions; align-self: end; }
+.controls { grid-area: controls; align-self: start; }
+.game button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 5px;
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #1d242e;
+  color: #f4f7ff;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.game button svg { width: 18px; height: 18px; }
+.game button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.game button:disabled { color: #8993a2; cursor: default; }
+.game button:enabled:active { background: #193d50; color: var(--lit); }
+.actions button:first-child { background: var(--lit); color: #0e2536; border-color: transparent; }
+.blocks .controls button:last-child:enabled { color: var(--lit); }
+
+@media (hover: hover) {
+  .game button:enabled:hover { border-color: var(--lit); }
+  .actions button:first-child:hover { background: #b9f1ff; }
+}
+
+@container (width < 600px) and (height > 395px) {
+  .panel {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "stats actions" "stage stage" "controls controls" "guide guide";
+    gap: 10px;
+    padding: 12px;
+    margin: auto;
+    max-width: 470px;
+  }
+  .stats { align-self: center; justify-content: flex-start; gap: 4cqw; font-size: 12px; }
+  .stats strong { font-size: 21px; }
+  .preview { width: 42px; height: 21px; }
+  .actions button { min-width: 44px; }
+  .actions span, .keys { display: none; }
+  .guide { font-size: 12px; text-align: center; }
+  .stage { width: min(100%, 100cqh - 162px); }
+  .blocks .stage { width: min(100%, 50cqh - 81px); }
+}
+
+@container (height <= 395px) {
+  .panel {
+    --board-width: min(47cqw, 90cqh);
+    grid-template-columns: minmax(185px, 260px) var(--board-width);
+    padding: 10px;
+    gap: 8px 2cqw;
+  }
+  .blocks { --board-width: min(40cqw, 45cqh); }
+  .keys { display: none; }
+  .stats strong { font-size: 22px; }
+  .guide, .stats { font-size: 12px; }
+  .game button { min-height: 38px; }
+}
+
+@container (width < 410px) and (height <= 395px) {
+  .panel {
+    min-height: 340px;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "stats actions" "stage stage" "controls controls";
+  }
+  .guide, .actions span { display: none; }
+  .actions button { min-width: 40px; }
+  .stats { justify-content: flex-start; }
+  .stage { width: min(100%, max(214px, 100cqh - 132px)); }
+  .blocks .stage { width: min(100%, max(107px, 50cqh - 66px)); }
+}

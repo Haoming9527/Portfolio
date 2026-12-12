@@ -18,6 +18,7 @@ const eslintConfig = [
       ".vercel/**",
       "out/**",
       "build/**",
+      "public/home-assets/**",
       "next-env.d.ts",
       "lib/generated/**",
       "sanity/**",

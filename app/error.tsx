@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
 
 export default function Error({
@@ -27,15 +26,10 @@ export default function Error({
         </p>
       </div>
       
-      <div className="flex items-center gap-4">
-        <Button
-          onClick={() => reset()}
-          className="flex items-center gap-2"
-        >
-          <RotateCcw className="w-4 h-4" />
-          Try again
-        </Button>
-      </div>
+      <button type="button" onClick={reset} className="ink-button">
+        <RotateCcw className="w-4 h-4" aria-hidden />
+        Try again
+      </button>
 
       {process.env.NODE_ENV === "development" && (
         <div className="mt-8 p-4 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg max-w-2xl text-left overflow-auto text-sm font-mono">

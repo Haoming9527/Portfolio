@@ -54,11 +54,5 @@ export interface Experience {
 export interface Technology {
   name: string;
   _id: string;
-  icon: {
-    asset: {
-      url: string;
-    };
-  };
-  iconUrl: string;
   link?: string;
 }

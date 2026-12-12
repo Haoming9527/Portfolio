@@ -2,15 +2,23 @@
 
 import { useState, useEffect } from "react";
 import { useCli } from "./CliContext";
-import { getProjects } from "../../actions/getProjects";
-import { getCertificates } from "../../actions/getCertificates";
-import { ProjectsCard, Certificate } from "../../lib/interface";
+import type { TerminalResources } from "../../api/terminal/[resource]/route";
+import { DEFAULT_TITLE } from "../../lib/seo";
 
-const AVAILABLE_GAMES: Record<string, { description: string }> = {
-    snake: { description: "Classic Snake Game" },
-    tetris: { description: "Block-stacking puzzle game" },
-    asteroids: { description: "Space shooter arcade game" },
-    gomoku: { description: "Five in a Row strategy game" }
+async function loadResource<T extends keyof TerminalResources>(resource: T): Promise<TerminalResources[T]> {
+  const response = await fetch(`/api/terminal/${resource}`);
+  if (!response.ok) throw new Error(`Unable to load ${resource}`);
+  const rows: TerminalResources[T] = await response.json();
+  if (!Array.isArray(rows)) throw new Error(`Invalid ${resource} response`);
+  return rows;
+}
+
+export const AVAILABLE_GAMES: Record<string, { description: string }> = {
+    relay: { description: "Rotate the tiles to power a circuit" },
+    snake: { description: "Collect food and avoid your tail" },
+    tetris: { description: "Stack blocks and clear rows" },
+    asteroids: { description: "Steer through the asteroid field" },
+    gomoku: { description: "Connect five stones locally or online" }
 };
 
 
@@ -35,7 +43,9 @@ const COMMANDS_HELP = [
   "pwd         - Print working directory",
   "open <link> - Open external links (github, linkedin, resume)",
   "matrix      - Toggle Matrix rain effect",
-  "game        - Play games",
+  "game        - List games",
+  "game relay  - Play the circuit puzzle",
+  "exit        - Close the terminal",
 ];
 
 const EXTERNAL_LINKS: Record<string, string> = {
@@ -45,7 +55,7 @@ const EXTERNAL_LINKS: Record<string, string> = {
   email: "mailto:hello@shen-haoming.com",
 };
 
-const INITIAL_HISTORY = ["Welcome to Shen Haoming's CLI", "Type 'help' to see available commands."];
+const INITIAL_HISTORY = ["Welcome to Haoming’s terminal.", "Type a command or use help to get started."];
 
 export function useCliLogic() {
   const { isOpen, closeCli } = useCli();
@@ -57,8 +67,8 @@ export function useCliLogic() {
   const [historyIndex, setHistoryIndex] = useState(-1);
 
 
-  const [projectsData, setProjectsData] = useState<ProjectsCard[] | null>(null);
-  const [certificatesData, setCertificatesData] = useState<Certificate[] | null>(null);
+  const [projectsData, setProjectsData] = useState<TerminalResources["projects"] | null>(null);
+  const [certificatesData, setCertificatesData] = useState<TerminalResources["certificates"] | null>(null);
   const [activePrompt, setActivePrompt] = useState<{ callback: (ans: string) => void } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isMatrix, setIsMatrix] = useState(false);
@@ -77,7 +87,7 @@ export function useCliLogic() {
   }, [isOpen]);
 
 
-  const promptLabel = activePrompt ? "> " : `${currentPath} $ `;
+  const promptLabel = activePrompt ? "> " : `${currentPath.replace(/^\/home\/haoming/, "~")} $ `;
 
 
   useEffect(() => {
@@ -95,11 +105,11 @@ export function useCliLogic() {
     setHistory((prev) => [...prev, ...lines]);
   };
 
-  const ensureProjectsLoaded = async (): Promise<ProjectsCard[]> => {
+  const ensureProjectsLoaded = async () => {
 
       setIsLoading(true);
       try {
-          const data = await getProjects();
+          const data = await loadResource("projects");
           
           setProjectsData(data);
           
@@ -115,11 +125,11 @@ export function useCliLogic() {
       }
   };
 
-  const ensureCertificatesLoaded = async (): Promise<Certificate[]> => {
+  const ensureCertificatesLoaded = async () => {
 
       setIsLoading(true);
       try {
-          const data = await getCertificates();
+          const data = await loadResource("certificates");
           setCertificatesData(data);
           
           const slugs = data.map(c => c.title.toLowerCase().replace(/\s+/g, '-'));
@@ -151,7 +161,7 @@ export function useCliLogic() {
     setCmdHistory((prev) => [...prev, trimmed]);
     setHistoryIndex(-1);
 
-    const parts = trimmed.split(" ");
+    const parts = trimmed.split(/\s+/);
     const cmd = parts[0].toLowerCase();
     const args = parts.slice(1);
 
@@ -166,9 +176,8 @@ export function useCliLogic() {
 
       case "about":
         addToHistory([
-          "Shen Haoming - Software Developer",
-          "Passionate about Full Stack Development, Agentic engineering, and AI.",
-          "Based in Singapore.",
+          "I’m Haoming, an AI engineer based in Singapore.",
+          "I build ai agents, harness and application.",
         ]);
         break;
 
@@ -232,7 +241,7 @@ export function useCliLogic() {
         break;
         
       case "whoami":
-         addToHistory(["Shen Haoming - Software Developer", "Access Level: ADMIN"]);
+         addToHistory([DEFAULT_TITLE, "Access Level: ADMIN"]);
          break;
 
       case "projects":
@@ -257,7 +266,7 @@ export function useCliLogic() {
                      const lower = ans.trim().toLowerCase();
                      if (['y', 'yes'].includes(lower)) {
                          addToHistory([`Opening ${project.title}...`]);
-                         window.open(project.link, "_blank");
+                         window.open(project.link, "_blank", "noopener,noreferrer");
                      } else if (['n', 'no'].includes(lower)) {
                          addToHistory(["Action cancelled."]);
                      } else {
@@ -296,7 +305,7 @@ export function useCliLogic() {
                  const promptCallback = (ans: string) => {
                      const lower = ans.trim().toLowerCase();
                      if (['y', 'yes'].includes(lower)) {
-                         const url = `/certificates?id=${cert._id}`;
+                         const url = `/certificates?id=${encodeURIComponent(cert._id)}`;
                          addToHistory([`Opening certificate details...`]);
                          window.open(url, "_blank");
                      } else if (['n', 'no'].includes(lower)) {
@@ -351,7 +360,9 @@ export function useCliLogic() {
           const avail = Object.keys(AVAILABLE_GAMES);
           const gameName = args[0]?.toLowerCase();
           
-          if (gameName && avail.includes(gameName)) {
+          if (!gameName) {
+              setActiveGame("games");
+          } else if (avail.includes(gameName)) {
               setActiveGame(gameName);
               addToHistory([`Starting ${gameName}...`]);
           } else {
@@ -369,7 +380,7 @@ export function useCliLogic() {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (activeGame) return; 
+    if (activeGame || e.nativeEvent.isComposing) return;
 
     if (e.key === "Enter") {
         handleCommand(input);
@@ -391,12 +402,14 @@ export function useCliLogic() {
             setHistoryIndex(-1);
             setInput("");
         }
-    } else if (e.key === "Tab") {
-
-        e.preventDefault();
-        const common = ["help", "clear", "ls", "cd", "projects", "about", "whoami", "sudo", "experience", "certificates", "contact", "open", "matrix", "game"];
+    } else if (e.key === "Tab" && !e.shiftKey && input && !activePrompt) {
+        const common = ["help", "clear", "ls", "cd", "projects", "about", "whoami", "sudo", "experience", "certificates", "contact", "open", "matrix", "game", "exit",
+          ...Object.keys(AVAILABLE_GAMES).map(game => `game ${game}`)];
         const match = common.find(c => c.startsWith(input));
-        if (match) setInput(match);
+        if (match && match !== input) {
+          e.preventDefault();
+          setInput(match);
+        }
     }
   };
 
@@ -404,8 +417,11 @@ export function useCliLogic() {
     input,
     setInput,
     history,
+    welcome: history === INITIAL_HISTORY,
     currentPath,
     handleKeyDown,
+    handleCommand,
+    awaitingAnswer: !!activePrompt,
     isLoading,
     promptLabel,
     isMatrix,

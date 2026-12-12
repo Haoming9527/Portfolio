@@ -1,0 +1,170 @@
+.game {
+  --lit: #8fe6ff;
+  --mint: #91ffda;
+  --line: #414b59;
+  --muted: #b7c0cf;
+  container-type: size;
+  height: 100%;
+  color: #f4f7ff;
+  background: #14181f;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, max(280px, 170cqh - 220px), 1050px);
+  height: min(100%, 950px);
+  min-height: 256px;
+  gap: clamp(8px, 1.8cqh, 16px);
+  padding: clamp(8px, 2.5cqw, 18px);
+  margin: auto;
+}
+
+.game button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  min-width: 42px;
+  background: #1d242e;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 550;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.game button:disabled { color: #929cac; cursor: default; }
+.game button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.game button:enabled:hover { border-color: var(--lit); }
+.game button:enabled:active { background: #19435a; color: white; }
+
+.hud, .controls, .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud {
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.hud strong {
+  display: block;
+  color: var(--lit);
+  font-weight: 560;
+  font-size: clamp(18px, 3.3cqw, 25px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.hud button { color: #fff; }
+.hull { width: clamp(72px, 32%, 200px); }
+.track {
+  height: 7px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #38485a;
+  margin-top: 6px;
+}
+
+.track span {
+  display: block;
+  background: var(--mint);
+  height: 100%;
+}
+.hull[data-low="true"] .track span { background: #ff928d; }
+
+.board {
+  position: relative;
+  border-radius: 14px;
+  background: #070d1b;
+  border: 1px solid #344d63;
+  overflow: hidden;
+}
+
+.board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  outline: none;
+}
+.board:has(canvas:focus-visible) { border-color: var(--lit); }
+.bonus {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #081021d9;
+  color: var(--mint);
+  font-weight: 550;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 3.5cqh, 25px);
+  background: linear-gradient(transparent 5%, #030915a1 34%, #030915b8 64%, transparent 96%);
+  text-align: center;
+  pointer-events: none;
+}
+.overlay h2 {
+  font-size: clamp(28px, min(8.8cqw, 10cqh), 60px);
+  color: #f0faff;
+  line-height: 1.05;
+  font-weight: 570;
+  letter-spacing: -0.055em;
+}
+.overlay p {
+  margin-top: 8px;
+  padding-inline: 12px;
+  font-size: clamp(13px, 2.3cqw, 16px);
+  color: #c7deec;
+  text-wrap: balance;
+}
+.actions { pointer-events: auto; }
+.actions button { padding-inline: 20px; }
+.actions .primary { background: var(--lit); color: #0e2536; border-color: var(--lit); }
+.controls { user-select: none; }
+.controls button { min-width: clamp(44px, 10cqw, 64px); touch-action: none; }
+.hint { color: var(--muted); font-size: 13px; margin-inline: auto; }
+.controls .auto { padding-inline: 12px; margin-left: auto; }
+.auto[aria-pressed="true"] { background: #123d37; color: var(--mint); border-color: #478679; }
+.auto kbd { font-size: 11px; border: 1px solid currentColor; border-radius: 5px; padding: 1px 4px; }
+
+@container (width < 550px) or (height < 445px) {
+  .hint, .auto kbd { display: none; }
+  .controls .auto { flex: 1; }
+}
+@container (height < 360px) {
+  .panel { width: min(100%, max(300px, 170cqh - 185px)); padding: 6px; gap: 5px; }
+  .overlay { gap: 8px; }
+  .overlay p { display: none; }
+  .game button { min-height: 36px; }
+}
+@container (width < 340px) {
+  .hud, .controls { gap: 5px; }
+  .controls .auto { padding-inline: 5px; }
+  .game button { font-size: 12px; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track span { transition: width 150ms ease-out; }
+}
