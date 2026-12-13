@@ -81,7 +81,7 @@ export function buildContactEmail(data: ContactPayload) {
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;">
             <tr>
               <td class="mark" width="88" valign="middle">
-                <img src="cid:portfolio-mark" alt="SH" width="62" height="62" style="display:block;border:0;">
+                <img src="${site}/email-monogram.gif" alt="SH" width="62" height="62" style="display:block;border:0;">
               </td>
               <td valign="middle">
                 <h1 class="topic" style="margin:0;color:#101633;font-size:35px;line-height:39px;letter-spacing:-1.4px;font-weight:700;overflow-wrap:anywhere;">${escapeHtml(topic)}</h1>
