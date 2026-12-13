@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import logger from "../../lib/logger";
@@ -131,6 +133,12 @@ export async function POST(req: NextRequest) {
       subject: emailBody.subject,
       html: emailBody.html,
       text: emailBody.text,
+      attachments: [{
+        filename: "monogram.gif",
+        contentId: "portfolio-mark",
+        contentType: "image/gif",
+        content: await readFile(join(process.cwd(), "app/lib/email-monogram.gif")),
+      }],
     });
 
     if (error) {

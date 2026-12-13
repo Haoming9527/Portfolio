@@ -33,77 +33,83 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
+function multiline(value: string) {
+  return escapeHtml(value).replace(/\r\n?|\n/g, "<br>");
+}
+
 function row(label: string, value?: string) {
   if (!value) return "";
   return `<tr>
-    <td style="padding:10px 0;border-bottom:1px solid #e8e4dc;width:38%;font-size:13px;color:#6b6a64;vertical-align:top;">${escapeHtml(label)}</td>
-    <td style="padding:10px 0;border-bottom:1px solid #e8e4dc;font-size:14px;color:#0a0a0b;font-weight:600;">${escapeHtml(value)}</td>
+    <th scope="row" align="left" valign="top" width="36%" style="padding:13px 8px 13px 0;border-top:1px solid #dce0f1;font-size:14px;line-height:22px;font-weight:400;color:#545d7b;">${label}</th>
+    <td valign="top" style="padding:13px 0;border-top:1px solid #dce0f1;font-size:15px;line-height:22px;color:#161b37;overflow-wrap:anywhere;word-break:break-word;">${multiline(value)}</td>
   </tr>`;
 }
 
 export function buildContactEmail(data: ContactPayload) {
   const topic = TOPIC_LABELS[data.topic] || data.topic;
   const budget = data.budget ? BUDGET_LABELS[data.budget] || data.budget : "";
-  const logo = "https://shen-haoming.com/icon_dark.png";
+  const site = "https://www.shen-haoming.com";
+  const details = row("Target launch", data.launchDate) + row("Budget", budget) + row("Scope", data.involved);
+  const reply = "mailto:" + encodeURIComponent(data.email).replace(/%40/g, "@");
+  const preview = escapeHtml(`${data.name} — ${data.message.replace(/\s+/g, " ")}`.slice(0, 145));
 
-  const html = `<!DOCTYPE html>
+  const html = `<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>New enquiry</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>New enquiry from ${escapeHtml(data.name)}</title>
+  <style>
+    @media only screen and (max-width: 520px) {
+      .outer { padding: 12px 8px !important; }
+      .inset { padding: 22px 20px !important; }
+      .topic { font-size: 25px !important; line-height: 29px !important; letter-spacing: -1px !important; }
+      .mark { width: 58px !important; }
+      .mark img { width: 42px !important; height: 42px !important; }
+      .sender { font-size: 22px !important; line-height: 28px !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background:#f7f5f0;font-family:Georgia,'Times New Roman',serif;color:#0a0a0b;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f5f0;padding:32px 16px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e4dc;border-radius:16px;overflow:hidden;">
-          <tr>
-            <td style="background:#05060a;padding:22px 28px;text-align:left;">
-              <table role="presentation" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td style="vertical-align:middle;padding-right:14px;">
-                    <img src="${logo}" width="36" height="36" alt="" style="display:block;border-radius:8px;border:0;" />
-                  </td>
-                  <td style="vertical-align:middle;">
-                    <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#8aa0ff;">New enquiry</div>
-                    <div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;color:#ffffff;margin-top:2px;">shen-haoming.com</div>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="height:3px;background:linear-gradient(90deg,#0a0a0b 0%,#2457ff 48%,#6e4dff 62%,#0a0a0b 100%);font-size:0;line-height:0;">&nbsp;</td>
-          </tr>
-          <tr>
-            <td style="padding:28px;">
-              <span style="display:inline-block;background:#2457ff;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;padding:6px 10px;border-radius:999px;">${escapeHtml(topic)}</span>
-              <h1 style="margin:16px 0 8px;font-size:24px;line-height:1.2;font-weight:700;">Message from ${escapeHtml(data.name)}</h1>
-              <p style="margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#6b6a64;">Reply directly to this email to reach them.</p>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                ${row("Name", data.name)}
-                ${row("Email", data.email)}
-                ${row("Organisation", data.organisation)}
-                ${row("Topic", topic)}
-                ${row("Target launch date", data.launchDate)}
-                ${row("Budget range", budget)}
-                ${row("Roughly what is involved", data.involved)}
-              </table>
-              <div style="margin-top:22px;padding:16px 18px;background:#f7f5f0;border-left:3px solid #2457ff;border-radius:0 10px 10px 0;">
-                <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#6b6a64;margin-bottom:8px;">Message</div>
-                <p style="margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(data.message)}</p>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:16px 28px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6b6a64;border-top:1px solid #e8e4dc;">
-              Sent from the contact form on shen-haoming.com
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
+<body style="margin:0;padding:0;background:#eef0fa;font-family:Arial,Helvetica,sans-serif;color:#101633;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${preview}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef0fa">
+    <tr><td align="center" class="outer" style="padding:36px 16px;">
+      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;border-radius:20px;overflow:hidden;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;">
+        <tr><td class="inset" bgcolor="#eef0ff" style="padding:32px 38px;border-radius:20px 20px 0 0;border-bottom:1px solid #dce0f1;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;">
+            <tr>
+              <td class="mark" width="88" valign="middle">
+                <img src="cid:portfolio-mark" alt="SH" width="62" height="62" style="display:block;border:0;">
+              </td>
+              <td valign="middle">
+                <h1 class="topic" style="margin:0;color:#101633;font-size:35px;line-height:39px;letter-spacing:-1.4px;font-weight:700;overflow-wrap:anywhere;">${escapeHtml(topic)}</h1>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td class="inset" style="padding:32px 38px 34px;overflow-wrap:anywhere;word-break:break-word;">
+          <h2 class="sender" style="margin:0 0 5px;font-size:26px;line-height:32px;letter-spacing:-0.8px;color:#101633;">${escapeHtml(data.name)}</h2>
+          ${data.organisation ? `<p style="margin:0 0 5px;font-size:16px;line-height:22px;color:#545d7b;">${escapeHtml(data.organisation)}</p>` : ""}
+          <a href="${reply}" style="color:#4134c5;font-size:15px;line-height:24px;text-decoration:underline;word-break:break-all;">${escapeHtml(data.email)}</a>
+          <p dir="auto" style="margin:24px 0 0;padding-top:22px;border-top:1px solid #dce0f1;font-size:17px;line-height:27px;color:#171d38;">${multiline(data.message)}</p>
+          ${details ? `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;margin-top:26px;">
+            <caption style="padding:0 0 12px;text-align:left;font-weight:bold;font-size:17px;color:#101633;">Project details</caption>
+            ${details}
+          </table>` : ""}
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:26px;">
+            <tr><td bgcolor="#4430d8" align="center" style="border-radius:28px;mso-padding-alt:14px 25px;">
+              <a href="${reply}" style="display:inline-block;padding:14px 25px;color:#ffffff;font-size:16px;line-height:20px;font-weight:bold;text-decoration:none;">Reply to sender &nbsp; &#8599;</a>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td bgcolor="#f8f9ff" align="center" style="border-top:1px solid #e1e4f1;padding:18px 20px;border-radius:0 0 20px 20px;font-size:13px;line-height:20px;color:#545d7b;">
+          Sent via the contact form on <a href="${site}" style="color:#4134c5;text-decoration:none;font-weight:bold;">shen-haoming.com</a>
+        </td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td></tr>
   </table>
 </body>
 </html>`;
