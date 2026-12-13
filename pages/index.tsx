@@ -85,7 +85,9 @@ export default function Home({ tools }: Props) {
         <meta name="application-name" content={SITE_NAME} />
         <link rel="canonical" href={SITE_URL} />
         <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="icon" href="/favicon-dark.ico" data-theme-favicon="" />
+        <link rel="icon" href="/monogram-64.png" type="image/png" sizes="64x64" media="(prefers-color-scheme: light)" />
+        <link rel="icon" href="/monogram-white-64.png" type="image/png" sizes="64x64" media="(prefers-color-scheme: dark)" />
+        <link rel="apple-touch-icon" href="/monogram-180.png" sizes="180x180" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={SITE_URL} />
         <meta property="og:site_name" content={SITE_NAME} />
