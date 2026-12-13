@@ -44,7 +44,6 @@ const COMMANDS_HELP = [
   "open <link> - Open external links (github, linkedin, resume)",
   "matrix      - Toggle Matrix rain effect",
   "game        - List games",
-  "game relay  - Play the circuit puzzle",
   "exit        - Close the terminal",
 ];
 
