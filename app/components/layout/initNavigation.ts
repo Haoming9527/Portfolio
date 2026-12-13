@@ -72,11 +72,26 @@ export function initNavigation(root: Document): () => void {
   }
 
   const html = root.documentElement;
+  function syncIcon() {
+    let icon = root.head.querySelector<HTMLLinkElement>("link[data-theme-favicon]");
+    if (!icon) {
+      icon = root.createElement("link");
+      icon.dataset.themeFavicon = "true";
+      icon.rel = "icon";
+      icon.type = "image/x-icon";
+      root.head.appendChild(icon);
+    }
+    const href = html.classList.contains("dark") ? "/favicon-dark.ico" : "/favicon-light.ico";
+    if (icon.getAttribute("href") !== href) icon.href = href;
+  }
+
+  syncIcon();
   root.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     const theme = html.classList.contains("dark") ? "light" : "dark";
     html.classList.toggle("dark", theme === "dark");
     html.classList.toggle("light", theme === "light");
     html.style.colorScheme = theme;
+    syncIcon();
     try {
       root.defaultView?.localStorage.setItem("portfolio-theme", theme);
     } catch {

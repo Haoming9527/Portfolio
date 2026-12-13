@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { Navbar } from "./components/layout/Navbar";
+import { FaviconTheme } from "./components/layout/FaviconTheme";
 import { Footer } from "./components/layout/Footer";
 import { ThemeProvider } from "./components/layout/ThemeProvider";
 import { CliProvider } from "./components/cli/CliContext";
@@ -47,10 +48,9 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/monogram-64.png", type: "image/png", sizes: "64x64", media: "(prefers-color-scheme: light)" },
-      { url: "/monogram-white-64.png", type: "image/png", sizes: "64x64", media: "(prefers-color-scheme: dark)" },
+      { url: "/favicon-light.ico", media: "(prefers-color-scheme: light)" },
+      { url: "/favicon-dark.ico", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: { url: "/monogram-180.png", sizes: "180x180" },
   },
 };
 
@@ -81,6 +81,7 @@ export default function RootLayout({
           </>
         )}
         <ThemeProvider defaultTheme="dark" storageKey="portfolio-theme">
+          <FaviconTheme />
           <ContactProvider>
             <CliProvider>
               <Navbar />
