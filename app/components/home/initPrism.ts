@@ -10,9 +10,8 @@ export function initPrism(root: Document): () => void {
   const mount = hero?.querySelector<HTMLElement>("[data-prism-surface]");
   const copy = hero?.querySelector<HTMLElement>("[data-prism-copy]");
   const clock = hero?.querySelector<HTMLElement>("[data-prism-clock]");
-  const toggle = hero?.querySelector<HTMLButtonElement>("[data-prism-toggle]");
   const remix = hero?.querySelector<HTMLButtonElement>("[data-prism-remix]");
-  if (!view || !hero || !chapter || !mount || !copy || !clock || !toggle || !remix) return () => {};
+  if (!view || !hero || !chapter || !mount || !copy || !clock || !remix) return () => {};
 
   const motion = view.matchMedia("(prefers-reduced-motion: reduce)");
   const portrait = view.matchMedia("(max-width: 760px) and (orientation: portrait)");
@@ -39,13 +38,6 @@ export function initPrism(root: Document): () => void {
   tick();
 
   const send = (message: SceneUpdate) => worker?.postMessage(message);
-  const playback = (play: boolean) => {
-    running = play;
-    hero.toggleAttribute("data-paused", !running);
-    toggle.title = running ? "Pause animation" : "Play animation";
-    toggle.setAttribute("aria-label", toggle.title);
-    send({ running });
-  };
   const updateMode = (live: boolean) => {
     hero.toggleAttribute("data-live", live);
     hero.toggleAttribute("data-static", !live);
@@ -72,7 +64,6 @@ export function initPrism(root: Document): () => void {
     }
   };
 
-  playback(running);
   hero.setAttribute("data-initialized", "");
   if (!view.Worker || !view.HTMLCanvasElement.prototype.transferControlToOffscreen) {
     activation.abort();
@@ -84,15 +75,14 @@ export function initPrism(root: Document): () => void {
     view.addEventListener("wheel", start, first);
     view.addEventListener("scroll", start, first);
   }
-  toggle.addEventListener("click", () => {
-    start();
-    playback(!running);
-  }, { signal });
   remix.addEventListener("click", () => {
     start();
     send({ remix: true });
   }, { signal });
-  motion.addEventListener("change", () => playback(!motion.matches), { signal });
+  motion.addEventListener("change", () => {
+    running = !motion.matches;
+    send({ running });
+  }, { signal });
 
   const drawScroll = () => {
     frame = 0;
@@ -163,7 +153,7 @@ export function initPrism(root: Document): () => void {
     theme.disconnect();
     worker?.terminate();
     mount.replaceChildren();
-    for (const attr of ["data-live", "data-paused", "data-initialized", "data-static", "data-exited"]) {
+    for (const attr of ["data-live", "data-initialized", "data-static", "data-exited"]) {
       hero.removeAttribute(attr);
     }
     for (const key of ["--exit", "--progress", "--wash"]) hero.style.removeProperty(key);

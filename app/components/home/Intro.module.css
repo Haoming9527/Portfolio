@@ -24,7 +24,7 @@
   color: #fafaff;
 }
 
-.still, .sculpture, .track, .hero::before {
+.still, .remix, .sculpture, .track, .hero::before {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -39,14 +39,27 @@
   background: #4430d8;
 }
 
-.still {
-  z-index: -1;
-  object-fit: contain;
+.still { z-index: -1; object-fit: contain; }
+
+.still, .remix {
   width: min(47vw, 73svh);
   height: auto;
   aspect-ratio: 1;
   inset: 50% auto auto 76%;
   transform: translate(-50%, -50%);
+}
+
+.remix {
+  translate: calc(-25vw * var(--exit)) 0;
+  border-radius: 50%;
+  background: transparent;
+  touch-action: manipulation;
+  visibility: hidden;
+}
+
+.hero[data-initialized]:not([data-static], [data-exited]) .remix {
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .hero[data-live] .still { opacity: 0; }
@@ -82,7 +95,7 @@
   opacity: calc(1 - var(--exit) * var(--exit));
 }
 
-.copy p, .contact, .edge, .time, .player, .player button, .scroll {
+.copy p, .contact, .edge, .time, .scroll {
   display: flex;
   align-items: center;
 }
@@ -113,7 +126,7 @@
 .copy h1 > span:first-child { transform: translateX(calc(-57vw * var(--exit))); }
 .copy h1 > span:last-child { transform: translateX(calc(-32vw * var(--exit))); }
 
-.contact, .scroll, .player button {
+.contact, .scroll {
   justify-content: center;
   transition: transform 240ms ease, background-color 240ms ease;
 }
@@ -163,25 +176,13 @@
   border-radius: 100%;
   background-color: currentColor;
 }
-.scroll, .player button { min-width: 2.85rem; height: 2.85rem; }
-.scroll, .player button:last-child {
+.scroll {
+  min-width: 2.85rem;
+  height: 2.85rem;
   border: 1px solid var(--rule);
   border-radius: 100%;
 }
 .scroll:hover { transform: translateY(3px); }
-.player { display: none; justify-self: end; gap: 1.15rem; }
-@media (scripting: enabled) {
-  .player { display: flex; }
-}
-.hero[data-initialized] .player { display: flex; }
-.hero[data-static] .player, .play, .hero[data-paused] .pause { display: none; }
-.hero[data-paused] .play { display: block; }
-@media (prefers-reduced-motion: reduce) {
-  .hero:not([data-initialized]) .pause { display: none; }
-  .hero:not([data-initialized]) .play { display: block; }
-}
-.player button { gap: 0.6rem; }
-.player button:hover { transform: translateY(-3px); }
 
 @keyframes rise {
   from { transform: translateY(0.14em) rotate(-2deg); }
@@ -209,7 +210,6 @@
   }
   .chapter:has(.hero[data-initialized]) { height: max(80rem, 232svh); }
   .hero[data-initialized] { position: sticky; top: 0; }
-  .hero[data-paused]:not([data-live], [data-static]) .still { animation-play-state: paused; }
   .still { transition: opacity 250ms ease; }
   .hero[data-live] .sculpture { animation: focus 320ms ease-out; }
   .copy h1 span span { animation: rise 890ms 90ms cubic-bezier(.22,.75,.25,1) backwards; }
@@ -224,7 +224,7 @@
   .copy h1 span, .contact { margin-inline: auto; }
   .copy p { font-size: 1rem; justify-content: center; }
   .contact { min-height: 2.9rem; gap: 0.8rem; padding: 0.7rem 1.3rem; font-size: 0.95rem; }
-  .still {
+  .still, .remix {
     grid-area: 1/1/2/2;
     inset: 5rem 0 0;
     width: min(94%, 43svh);
@@ -232,14 +232,14 @@
     transform: none;
     margin-inline: auto;
   }
+  .remix { translate: 0 calc(15svh * var(--exit)); }
 }
 
 @media (max-width: 46rem) {
   .edge { bottom: max(1.25rem, env(safe-area-inset-bottom)); }
   .time { display: grid; gap: 1px; font-size: 0.85rem; }
   .time span + span { font-size: 0.8rem; }
-  .time svg, .time span + span::before, .player span { display: none; }
-  .player { gap: 0.15rem; }
+  .time svg, .time span + span::before { display: none; }
 }
 
 @media (max-height: 42rem) and (orientation: landscape) {

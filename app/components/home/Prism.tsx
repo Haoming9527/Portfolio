@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowDown, Pause, Play, Shuffle } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { SITE_NAME, SITE_ROLE } from "../../lib/seo";
 import { LocalTime } from "./LocalTime";
 import styles from "./Intro.module.css";
@@ -25,20 +25,12 @@ export function Prism({ children }: { children: ReactNode }) {
         </div>
         <div className={styles.sculpture} data-prism-surface="" aria-hidden />
         {children}
+        <button type="button" className={styles.remix} data-prism-remix="" aria-label="Remix sculpture" />
         <div className={styles.edge}>
           <LocalTime />
           <a className={styles.scroll} href="#about" aria-label="Scroll to about me">
             <ArrowDown size={21} strokeWidth={1.5} aria-hidden />
           </a>
-          <div className={styles.player}>
-            <button type="button" data-prism-remix="" aria-label="Remix animation" title="Remix animation">
-              <Shuffle size={18} strokeWidth={1.75} aria-hidden /> <span>Remix</span>
-            </button>
-            <button type="button" data-prism-toggle="" aria-label="Pause animation" title="Pause animation">
-              <Pause className={styles.pause} size={17} fill="currentColor" aria-hidden />
-              <Play className={styles.play} size={17} fill="currentColor" aria-hidden />
-            </button>
-          </div>
         </div>
       </section>
     </div>
